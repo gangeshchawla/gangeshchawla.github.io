@@ -1,295 +1,222 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-IN">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin — Gangesh Chawla</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300;1,9..144,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-    :root{--bg:#09090b;--surface:#111113;--border:#1f1f24;--ink:#f0eff0;--muted:#71717a;--accent:#e8c547;--accent2:#4ade80;--warm:#fb923c;--red:#f87171;}
-    body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;}
-    a{color:inherit;text-decoration:none;}
-
-    .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;}
-    .login-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:48px;width:100%;max-width:400px;}
-    .login-title{font-family:'Fraunces',serif;font-size:28px;font-weight:300;margin-bottom:8px;}
-    .login-sub{font-size:14px;color:var(--muted);margin-bottom:32px;}
-
-    .form-group{margin-bottom:16px;}
-    label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:0.05em;text-transform:uppercase;}
-    input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);font-weight:300;transition:border-color .2s;outline:none;}
-    input:focus,textarea:focus,select:focus{border-color:var(--accent);}
-    textarea{resize:vertical;line-height:1.7;}
-
-    .btn{padding:12px 24px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:400;border-radius:8px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
-    .btn-yellow{background:var(--accent);color:#09090b;}
-    .btn-yellow:hover{opacity:0.88;}
-    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--ink);}
-    .btn-outline:hover{border-color:var(--muted);}
-    .btn-red{background:transparent;border:1px solid #f8717140;color:var(--red);}
-    .btn-red:hover{background:#f8717110;}
-    .btn-green{background:#4ade8020;border:1px solid #4ade8040;color:var(--accent2);}
-    .btn-featured{background:#e8c54720;border:1px solid #e8c54750;color:var(--accent);}
-    .btn-featured.on{background:#e8c54740;border-color:var(--accent);}
-    .btn-sm{padding:7px 14px;font-size:12px;}
-
-    .admin-wrap{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
-    .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:32px 24px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
-    .sidebar-logo{font-family:'Fraunces',serif;font-size:16px;font-weight:300;margin-bottom:8px;}
-    .sidebar-sub{font-size:12px;color:var(--muted);margin-bottom:40px;}
-    .sidebar-nav{display:flex;flex-direction:column;gap:4px;}
-    .sidebar-link{padding:10px 14px;border-radius:8px;font-size:14px;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;}
-    .sidebar-link:hover,.sidebar-link.active{background:var(--bg);color:var(--ink);}
-    .sidebar-link.active{color:var(--accent);}
-    .sidebar-divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
-    .sidebar-back{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:40px;cursor:pointer;transition:color .2s;}
-    .sidebar-back:hover{color:var(--ink);}
-
-    .main-content{padding:48px;overflow-y:auto;}
-    .main-title{font-family:'Fraunces',serif;font-size:32px;font-weight:300;margin-bottom:8px;}
-    .main-sub{font-size:14px;color:var(--muted);margin-bottom:40px;}
-
-    .article-list{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px;}
-    .article-row{background:var(--surface);padding:20px 24px;display:flex;align-items:center;gap:16px;transition:background .2s;}
-    .article-row:hover{background:#161618;}
-    .article-row-info{flex:1;min-width:0;}
-    .article-row-title{font-size:15px;font-weight:400;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .article-row-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
-    .article-row-actions{display:flex;gap:6px;flex-shrink:0;}
-    .art-tag{display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;}
-    .t-healthcare{background:#fb923c15;color:var(--warm);border:1px solid #fb923c30;}
-    .t-strategy{background:#e8c54715;color:var(--accent);border:1px solid #e8c54730;}
-    .t-mba{background:#a78bfa15;color:#a78bfa;border:1px solid #a78bfa30;}
-    .t-books{background:#4ade8015;color:var(--accent2);border:1px solid #4ade8030;}
-    .feat-badge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;background:#e8c54720;border:1px solid #e8c54750;color:var(--accent);}
-
-    .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
-    .editor-full{grid-column:1/-1;}
-    .editor-section{margin-bottom:32px;}
-    .editor-section-title{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);}
-
-    /* TAG CHECKBOXES */
-    .tag-options{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
-    .tag-opt{display:none;}
-    .tag-opt+label{padding:6px 14px;border:1px solid var(--border);border-radius:100px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;text-transform:none;letter-spacing:0;}
-    .tag-opt:checked+label{border-color:var(--accent);color:var(--accent);background:#e8c54715;}
-
-    /* FEATURED TOGGLE */
-    .featured-toggle-wrap{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--bg);border:1px solid var(--border);border-radius:8px;}
-    .toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
-    .toggle input{opacity:0;width:0;height:0;}
-    .toggle-slider{position:absolute;inset:0;background:#1f1f24;border-radius:100px;cursor:pointer;transition:.3s;}
-    .toggle-slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:var(--muted);border-radius:50%;transition:.3s;}
-    .toggle input:checked+.toggle-slider{background:#e8c54730;border:1px solid var(--accent);}
-    .toggle input:checked+.toggle-slider:before{transform:translateX(20px);background:var(--accent);}
-    .toggle-label{font-size:14px;color:var(--ink);}
-    .toggle-sub{font-size:12px;color:var(--muted);margin-top:2px;}
-
-    .media-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-    .media-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
-    .media-item-info{flex:1;font-size:13px;}
-    .media-item-type{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
-    .media-item-url{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px;}
-    .media-placeholder{background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:24px;text-align:center;font-size:13px;color:var(--muted);}
-    .add-media-form{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin-top:12px;}
-    .media-type-select{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
-    .media-type-btn{padding:6px 14px;border:1px solid var(--border);border-radius:100px;font-size:12px;color:var(--muted);cursor:pointer;background:none;font-family:'DM Sans',sans-serif;transition:all .2s;}
-    .media-type-btn.active,.media-type-btn:hover{border-color:var(--accent);color:var(--accent);}
-
-    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px;}
-    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;}
-    .stat-num{font-family:'Fraunces',serif;font-size:36px;font-weight:300;color:var(--accent);}
-    .stat-label{font-size:13px;color:var(--muted);margin-top:4px;}
-
-    .tip{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6;background:#e8c54708;border:1px solid #e8c54720;border-radius:6px;padding:10px 14px;}
-    .toast{position:fixed;bottom:32px;right:32px;background:var(--accent);color:#09090b;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;}
-    .toast.show{transform:translateY(0);opacity:1;}
-
-    @media(max-width:768px){
-      .admin-wrap{grid-template-columns:1fr;}.sidebar{display:none;}
-      .main-content{padding:24px;}
-      .editor-grid{grid-template-columns:1fr;}
-      .stats-grid{grid-template-columns:1fr;}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Gangesh Chawla</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body{background:var(--paper)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:48px 40px;max-width:420px;width:100%;box-shadow:0 20px 48px rgba(15,27,45,.08)}
+.login-box h1{font-size:40px;margin-bottom:6px}
+.login-box p{margin:0 0 28px;color:var(--body)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.field label{font-size:14px;font-weight:700;color:var(--ink)}
+.field input,.field textarea,.field select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #C5D0E3;border-radius:10px;padding:12px 14px;width:100%}
+.field textarea{resize:vertical;line-height:1.6}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+#artBody{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;min-height:420px}
+.err{color:#B42318;font-weight:600;font-size:15px;margin-top:12px;display:none}
+.admin{display:none;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#C3CEDF;padding:28px 18px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .logo{font-family:var(--serif);font-size:22px;color:#fff;padding:0 12px}
+.side .sub{font-size:13px;padding:0 12px 22px;color:#8EA0BC}
+.side button{all:unset;cursor:pointer;padding:11px 12px;border-radius:10px;font-weight:600;font-size:15px;color:#C3CEDF;transition:background .2s,color .2s}
+.side button:hover{background:#1C2A42;color:#fff}
+.side button.active{background:var(--accent);color:#fff}
+.side hr{border:0;border-top:1px solid #24344F;margin:12px 0}
+.side .bottom{margin-top:auto}
+.content{padding:40px 48px;max-width:1040px;width:100%}
+.content h1{font-size:44px;margin-bottom:4px}
+.content .lead{margin:0 0 28px;color:var(--body)}
+.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:28px}
+.top .actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn-sm{padding:10px 16px;font-size:14px;font-weight:600}
+.btn-danger{background:#fff;color:#B42318;border:1.5px solid #F1C4C0}
+.btn-danger:hover{background:#FEF3F2;box-shadow:none}
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:18px 22px;margin-bottom:28px;font-size:15px;color:var(--body);line-height:1.7}
+.note b{color:var(--ink)}
+.note code,.tip code{background:var(--tint);padding:1px 6px;border-radius:5px;font-size:13px;color:#1C3F99}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.stat .n{font-family:var(--serif);font-size:44px;line-height:1}
+.stat .l{font-size:14px;color:var(--muted);margin-top:8px}
+.list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.row .title{font-family:var(--serif);font-size:22px}
+.row .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:6px}
+.row .acts{display:flex;flex-wrap:wrap;gap:8px}
+.chip.star{background:#FFF4CE;color:#5C4400;border-color:transparent}
+.btn-star.on{background:#FFF4CE;border-color:#E8C547}
+.section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:20px}
+.section h2{font-size:24px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.full{grid-column:1/-1}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags input{position:absolute;opacity:0;pointer-events:none}
+.tags label{cursor:pointer;padding:9px 16px;border-radius:999px;border:1.5px solid #C5D0E3;font-weight:600;font-size:14px;color:var(--body);transition:all .2s}
+.tags input:checked+label{background:var(--accent);border-color:var(--accent);color:#fff}
+.tags input:focus-visible+label{outline:3px solid #8FB0FF;outline-offset:2px}
+.switch{display:flex;gap:14px;align-items:flex-start;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--accent);margin-top:3px}
+.switch b{display:block;color:var(--ink)}
+.switch span{font-size:14px;color:var(--muted)}
+.tip{font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.7}
+.media-types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.media-types button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:1.5px solid #C5D0E3;font-size:14px;font-weight:600;color:var(--body)}
+.media-types button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.media-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.media-item .k{font-size:13px;font-weight:700;color:var(--accent)}
+.media-item .u{font-size:13px;color:var(--muted);word-break:break-all}
+.add-media{border:1.5px dashed #C5D0E3;border-radius:12px;padding:18px;margin-top:12px}
+.empty-sm{padding:20px;text-align:center;color:var(--muted);font-size:15px;border:1.5px dashed #C5D0E3;border-radius:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;transition:all .25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){.admin{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side .sub,.side hr{display:none}.side .bottom{margin-top:0}.content{padding:28px 20px}.grid2{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
-<div class="login-screen" id="loginScreen">
+<div class="login" id="loginScreen">
   <div class="login-box">
-    <div class="login-title">Admin Panel</div>
-    <div class="login-sub">Gangesh Chawla · Writing Dashboard</div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="passwordInput" placeholder="Enter your password" onkeydown="if(event.key==='Enter')login()"/>
-    </div>
-    <button class="btn btn-yellow" style="width:100%;justify-content:center;margin-top:8px;" onclick="login()">Sign in →</button>
-    <div id="loginError" style="color:var(--red);font-size:13px;margin-top:12px;display:none;">Incorrect password.</div>
+    <h1>Admin</h1>
+    <p>Write and manage your essays</p>
+    <form onsubmit="login();return false;">
+      <div class="field">
+        <label for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" autocomplete="current-password" placeholder="Enter your password">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Sign in <span class="ar" aria-hidden="true">→</span></button>
+    </form>
+    <div class="err" id="loginError" role="alert">Incorrect password</div>
   </div>
 </div>
 
-<div class="admin-wrap" id="adminPanel" style="display:none;">
-  <div class="sidebar">
-    <div class="sidebar-logo">Gangesh Chawla</div>
-    <div class="sidebar-sub">Writing Admin</div>
-    <div class="sidebar-nav">
-      <div class="sidebar-link active" id="nav-dashboard" onclick="showView('dashboard')">📊 Dashboard</div>
-      <div class="sidebar-link" id="nav-articles" onclick="showView('articles')">📝 All Articles</div>
-      <div class="sidebar-link" id="nav-new" onclick="showView('new')">✏️ New Article</div>
-      <hr class="sidebar-divider"/>
-      <div class="sidebar-link" onclick="window.open('perspectives.html','_blank')">👁 View Site</div>
-      <div class="sidebar-link" onclick="downloadArticlesJSON()">⬇ Export articles.json</div>
-    </div>
-    <div class="sidebar-back" onclick="logout()">← Log out</div>
-  </div>
+<div class="admin" id="adminPanel">
+  <aside class="side">
+    <div class="logo">Gangesh Chawla</div>
+    <div class="sub">Writing admin</div>
+    <button class="active" id="nav-dashboard" onclick="showView('dashboard')">Overview</button>
+    <button id="nav-articles" onclick="showView('articles')">All essays</button>
+    <button id="nav-new" onclick="showView('new')">New essay</button>
+    <hr>
+    <button onclick="window.open('/perspectives/','_blank')">View site ↗</button>
+    <button onclick="window.open('/dashboard/','_blank')">Analytics ↗</button>
+    <button onclick="downloadArticlesJSON()">Export articles.json</button>
+    <button onclick="reloadPublished()">Reload published essays</button>
+    <button class="bottom" onclick="logout()">← Log out</button>
+  </aside>
 
-  <div class="main-content">
+  <main class="content">
 
-    <!-- DASHBOARD -->
-    <div id="view-dashboard">
-      <div class="main-title">Dashboard</div>
-      <div class="main-sub">Overview of your writing.</div>
-      <div style="background:#e8c54710;border:1px solid #e8c54730;border-radius:10px;padding:20px 24px;margin-bottom:32px;font-size:13px;line-height:1.8;color:var(--muted);">
-        <strong style="color:var(--accent);">📋 How publishing works</strong><br/>
-        1. Write &amp; publish an article → an <code style="color:var(--accent)">articles.json</code> file downloads automatically<br/>
-        2. Upload that file to your GitHub repo (same folder as your HTML files)<br/>
-        3. Your articles are live for <strong style="color:var(--ink)">everyone on every device</strong> within 60 seconds
+    <section id="view-dashboard">
+      <h1>Overview</h1>
+      <p class="lead">Your writing at a glance</p>
+      <div class="note">
+        <b>How publishing works</b><br>
+        1. Write an essay and press Publish. An <code>articles.json</code> file downloads automatically<br>
+        2. Upload that file to your GitHub repo, replacing the old one<br>
+        3. The essay goes live for everyone within a minute or two. Add its link to <code>sitemap.xml</code> so Google finds it
       </div>
-      <div class="stats-grid" id="statsGrid"></div>
-      <div style="margin-bottom:16px;font-size:13px;color:var(--muted);">Recent articles</div>
-      <div class="article-list" id="recentList"></div>
-      <button class="btn btn-yellow" onclick="showView('new')">✏️ Write new article</button>
-    </div>
+      <div class="stats-row" id="statsGrid"></div>
+      <p class="tip" style="margin-bottom:10px">Recent essays</p>
+      <div class="list" id="recentList"></div>
+      <button class="btn btn-primary" onclick="showView('new')">Write a new essay <span class="ar" aria-hidden="true">→</span></button>
+    </section>
 
-    <!-- ALL ARTICLES -->
-    <div id="view-articles" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;">
-        <div><div class="main-title">All Articles</div><div class="main-sub">Manage your published pieces.</div></div>
-        <button class="btn btn-yellow" onclick="showView('new')">✏️ New article</button>
+    <section id="view-articles" style="display:none">
+      <div class="top">
+        <div><h1>All essays</h1><p class="lead" style="margin:0">Edit, feature or delete</p></div>
+        <div class="actions"><button class="btn btn-primary" onclick="showView('new')">New essay <span class="ar" aria-hidden="true">→</span></button></div>
       </div>
-      <div class="article-list" id="allArticlesList"></div>
-      <div id="noArticles" style="display:none;text-align:center;padding:60px;color:var(--muted);">
-        <div style="font-size:40px;margin-bottom:16px;">📝</div>
-        <div style="font-family:'Fraunces',serif;font-size:22px;font-weight:300;margin-bottom:8px;">No articles yet</div>
-        <div style="font-size:14px;">Start writing your first piece.</div>
-      </div>
-    </div>
+      <div class="list" id="allArticlesList"></div>
+      <div class="empty-sm" id="noArticles" style="display:none">No essays yet. Start writing your first one</div>
+    </section>
 
-    <!-- EDITOR -->
-    <div id="view-new" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;flex-wrap:wrap;gap:12px;">
-        <div><div class="main-title" id="editorTitle">New Article</div><div class="main-sub">Fill in the details below.</div></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-outline" onclick="cancelEdit()">Cancel</button>
-          <button class="btn btn-outline" onclick="previewArticle()">👁 Preview</button>
-          <button class="btn btn-yellow" onclick="saveArticle()">Publish →</button>
+    <section id="view-new" style="display:none">
+      <div class="top">
+        <div><h1 id="editorTitle">New essay</h1><p class="lead" style="margin:0">Fill in the details below</p></div>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="cancelEdit()">Cancel</button>
+          <button class="btn btn-ghost btn-sm" onclick="previewArticle()">Preview</button>
+          <button class="btn btn-primary btn-sm" onclick="saveArticle()">Publish <span class="ar" aria-hidden="true">→</span></button>
         </div>
       </div>
+      <input type="hidden" id="editingId">
 
-      <input type="hidden" id="editingId"/>
-
-      <div class="editor-section">
-        <div class="editor-section-title">Basics</div>
-        <div class="editor-grid">
-          <div class="form-group editor-full">
-            <label>Title *</label>
-            <input type="text" id="artTitle" placeholder="e.g. What I learned at ISB in 3 months"/>
-          </div>
-          <div class="form-group editor-full">
-            <label>Short excerpt</label>
-            <textarea id="artExcerpt" rows="3" placeholder="2–3 sentence summary shown in article listings..."></textarea>
-          </div>
-          <div class="form-group editor-full">
-            <label>Tags (select all that apply)</label>
-            <div class="tag-options">
-              <input class="tag-opt" type="checkbox" id="tag-hc" value="Healthcare"/>
-              <label for="tag-hc">Healthcare</label>
-              <input class="tag-opt" type="checkbox" id="tag-st" value="Strategy"/>
-              <label for="tag-st">Strategy</label>
-              <input class="tag-opt" type="checkbox" id="tag-mb" value="MBA Experience"/>
-              <label for="tag-mb">MBA Experience</label>
-              <input class="tag-opt" type="checkbox" id="tag-bk" value="Book Summary"/>
-              <label for="tag-bk">Book Summary</label>
+      <div class="section">
+        <h2>Basics</h2>
+        <div class="grid2">
+          <div class="field full"><label for="artTitle">Title *</label><input type="text" id="artTitle" placeholder="e.g. What I learned at ISB in 3 months"></div>
+          <div class="field full"><label for="artExcerpt">Short summary</label><textarea id="artExcerpt" rows="3" placeholder="One or two sentences shown in listings and in Google results"></textarea></div>
+          <div class="field full">
+            <label>Tags (pick at least one)</label>
+            <div class="tags">
+              <input type="checkbox" id="tag-hc" value="Healthcare"><label for="tag-hc">Healthcare</label>
+              <input type="checkbox" id="tag-st" value="Strategy"><label for="tag-st">Strategy</label>
+              <input type="checkbox" id="tag-mb" value="MBA Experience"><label for="tag-mb">MBA life</label>
+              <input type="checkbox" id="tag-bk" value="Book Summary"><label for="tag-bk">Books</label>
             </div>
           </div>
-          <div class="form-group">
-            <label>Read time (minutes)</label>
-            <input type="number" id="artReadTime" placeholder="8" min="1" max="60"/>
-          </div>
-          <div class="form-group">
-            <label>Cover image URL</label>
-            <input type="text" id="artCoverImage" placeholder="https://images.unsplash.com/..."/>
-          </div>
-          <div class="form-group editor-full">
-            <div class="featured-toggle-wrap">
-              <label class="toggle">
-                <input type="checkbox" id="artFeatured"/>
-                <span class="toggle-slider"></span>
-              </label>
-              <div>
-                <div class="toggle-label">Feature this article on homepage</div>
-                <div class="toggle-sub">Featured articles appear prominently on the homepage and top of the writing page.</div>
-              </div>
-            </div>
+          <div class="field"><label for="artReadTime">Read time (minutes)</label><input type="number" id="artReadTime" placeholder="5" min="1" max="60"></div>
+          <div class="field"><label for="artCoverImage">Cover image URL (optional)</label><input type="text" id="artCoverImage" placeholder="https://…"></div>
+          <div class="field full">
+            <label class="switch"><input type="checkbox" id="artFeatured"><div><b>Feature on the home page</b><span>Featured essays show first on the home page and the Writing page</span></div></label>
           </div>
         </div>
       </div>
 
-      <div class="editor-section">
-        <div class="editor-section-title">Article body</div>
-        <div class="tip" style="margin-bottom:16px;">
-          <strong style="color:var(--ink)">Formatting:</strong> <code style="color:var(--accent)">## Heading</code> · <code style="color:var(--accent)">**bold**</code> · <code style="color:var(--accent)">*italic*</code> · <code style="color:var(--accent)">&gt; quote</code> · <code style="color:var(--accent)">---</code> divider<br/>
-          Insert media inline with <code style="color:var(--accent)">[MEDIA:0]</code>, <code style="color:var(--accent)">[MEDIA:1]</code> etc.
-        </div>
-        <textarea id="artBody" rows="20" placeholder="Write your article here..."></textarea>
+      <div class="section">
+        <h2>Essay</h2>
+        <p class="tip">Formatting: <code>## Heading</code> · <code>**bold**</code> · <code>*italic*</code> · <code>&gt; quote</code> · <code>- list item</code> · <code>[link text](https://…)</code> · <code>---</code> divider. Put <code>[MEDIA:0]</code> on its own line to place a media block</p>
+        <div class="field" style="margin:0"><label class="sr" for="artBody">Essay text</label><textarea id="artBody" rows="20" placeholder="Write your essay here…"></textarea></div>
       </div>
 
-      <div class="editor-section">
-        <div class="editor-section-title">Media blocks</div>
-        <div class="tip" style="margin-bottom:12px;">Add videos, slides, PDFs, or galleries. Reference them in your text with <code style="color:var(--accent)">[MEDIA:0]</code>.</div>
+      <div class="section">
+        <h2>Media blocks</h2>
+        <p class="tip">Add videos, slides, PDFs or photo galleries, then place them in the text with <code>[MEDIA:0]</code>, <code>[MEDIA:1]</code> and so on</p>
         <div id="mediaBlocksList"></div>
-        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="toggleAddMedia()">+ Add media block</button>
-        <div class="add-media-form" id="addMediaForm" style="display:none;">
-          <div class="media-type-select">
-            <button class="media-type-btn active" onclick="setMediaType('youtube',this)">▶ YouTube</button>
-            <button class="media-type-btn" onclick="setMediaType('slides',this)">📊 Slides / PPT</button>
-            <button class="media-type-btn" onclick="setMediaType('pdf',this)">📄 PDF</button>
-            <button class="media-type-btn" onclick="setMediaType('gallery',this)">🖼 Gallery</button>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="toggleAddMedia()">+ Add media block</button>
+        <div class="add-media" id="addMediaForm" style="display:none">
+          <div class="media-types">
+            <button class="media-type-btn active" onclick="setMediaType('youtube',this)">YouTube</button>
+            <button class="media-type-btn" onclick="setMediaType('slides',this)">Slides</button>
+            <button class="media-type-btn" onclick="setMediaType('pdf',this)">PDF</button>
+            <button class="media-type-btn" onclick="setMediaType('gallery',this)">Gallery</button>
           </div>
-          <div id="mediaInputYoutube"><div class="form-group"><label>YouTube URL</label><input type="text" id="mediaYoutubeUrl" placeholder="https://www.youtube.com/watch?v=..."/></div></div>
-          <div id="mediaInputSlides" style="display:none;"><div class="form-group"><label>Google Slides publish URL</label><input type="text" id="mediaSlidesUrl" placeholder="https://docs.google.com/presentation/d/.../pub"/><div class="tip" style="margin-top:6px;">File → Share → Publish to web → Copy link. PPT? Upload to Google Drive first.</div></div></div>
-          <div id="mediaInputPdf" style="display:none;"><div class="form-group"><label>PDF URL</label><input type="text" id="mediaPdfUrl" placeholder="https://drive.google.com/file/d/.../preview"/><div class="tip" style="margin-top:6px;">Google Drive → share link → change /view to /preview</div></div></div>
-          <div id="mediaInputGallery" style="display:none;"><div class="form-group"><label>Image URLs (one per line)</label><textarea id="mediaGalleryUrls" rows="4" placeholder="https://...&#10;https://..."></textarea></div></div>
-          <div style="display:flex;gap:8px;margin-top:8px;">
-            <button class="btn btn-green btn-sm" onclick="addMediaBlock()">Add block</button>
-            <button class="btn btn-outline btn-sm" onclick="toggleAddMedia()">Cancel</button>
-          </div>
+          <div id="mediaInputYoutube"><div class="field"><label for="mediaYoutubeUrl">YouTube link</label><input type="text" id="mediaYoutubeUrl" placeholder="https://www.youtube.com/watch?v=…"></div></div>
+          <div id="mediaInputSlides" style="display:none"><div class="field"><label for="mediaSlidesUrl">Google Slides publish link</label><input type="text" id="mediaSlidesUrl" placeholder="https://docs.google.com/presentation/d/…/pub"><p class="tip" style="margin:6px 0 0">In Slides: File → Share → Publish to web → copy the link. For a PPT, upload it to Google Drive first</p></div></div>
+          <div id="mediaInputPdf" style="display:none"><div class="field"><label for="mediaPdfUrl">PDF link</label><input type="text" id="mediaPdfUrl" placeholder="https://drive.google.com/file/d/…/preview"><p class="tip" style="margin:6px 0 0">In Google Drive: share the file, copy the link and change /view to /preview</p></div></div>
+          <div id="mediaInputGallery" style="display:none"><div class="field"><label for="mediaGalleryUrls">Image links (one per line)</label><textarea id="mediaGalleryUrls" rows="4" placeholder="https://…"></textarea></div></div>
+          <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addMediaBlock()">Add block</button><button class="btn btn-ghost btn-sm" onclick="toggleAddMedia()">Cancel</button></div>
         </div>
       </div>
 
-      <div style="display:flex;gap:10px;padding-top:16px;border-top:1px solid var(--border);">
-        <button class="btn btn-yellow" onclick="saveArticle()">Publish article →</button>
-        <button class="btn btn-outline" onclick="previewArticle()">👁 Preview first</button>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:40px">
+        <button class="btn btn-primary" onclick="saveArticle()">Publish essay <span class="ar" aria-hidden="true">→</span></button>
+        <button class="btn btn-ghost" style="padding:15px 24px" onclick="previewArticle()">Preview first</button>
       </div>
-    </div>
-
-  </div>
+    </section>
+  </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-  const PASSWORD = 'gangesh2025'; // ← change this!
+  const PASSWORD = 'gangesh2025'; // Visible to anyone who views this page's source. It only protects this editor, not your site.
   let mediaBlocks = [];
   let currentMediaType = 'youtube';
-  const TAG_CLASS = { Healthcare:'t-healthcare', Strategy:'t-strategy', 'MBA Experience':'t-mba', 'Book Summary':'t-books' };
+  const LABEL = { Healthcare:'Healthcare', Strategy:'Strategy', 'MBA Experience':'MBA life', 'Book Summary':'Books' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function login() {
     if (document.getElementById('passwordInput').value === PASSWORD) {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('adminPanel').style.display = 'grid';
-      refreshDashboard();
+      seedFromPublished().then(refreshDashboard);
     } else {
       document.getElementById('loginError').style.display = 'block';
     }
@@ -302,6 +229,17 @@
 
   function getArticles() { try { return JSON.parse(localStorage.getItem('gc_articles') || '[]'); } catch { return []; } }
   function saveArticles(a) { localStorage.setItem('gc_articles', JSON.stringify(a)); }
+  function fetchPublished() { return fetch('/articles.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []); }
+
+  // Start from the published essays when this browser has none saved, so an export never wipes the live list
+  function seedFromPublished() {
+    if (getArticles().filter(a => a.id !== 'preview_temp').length) return Promise.resolve();
+    return fetchPublished().then(list => { if (Array.isArray(list) && list.length) { saveArticles(list); showToast('Loaded ' + list.length + ' published essay' + (list.length > 1 ? 's' : '')); } });
+  }
+  function reloadPublished() {
+    if (!confirm('Replace the essays saved in this browser with the published articles.json? Unpublished edits here will be lost.')) return;
+    fetchPublished().then(list => { saveArticles(Array.isArray(list) ? list : []); refreshDashboard(); refreshArticleList(); showToast('Loaded published essays'); });
+  }
 
   const views = ['dashboard','articles','new'];
   function showView(v) {
@@ -313,52 +251,47 @@
     if(v==='dashboard') refreshDashboard();
     if(v==='articles') refreshArticleList();
     if(v==='new' && !document.getElementById('editingId').value) resetEditor();
+    window.scrollTo(0,0);
   }
 
   function refreshDashboard() {
-    const articles = getArticles();
+    const articles = getArticles().filter(a => a.id !== 'preview_temp');
     const featured = articles.filter(a=>a.featured).length;
     document.getElementById('statsGrid').innerHTML = `
-      <div class="stat-card"><div class="stat-num">${articles.length}</div><div class="stat-label">Articles published</div></div>
-      <div class="stat-card"><div class="stat-num">${featured}</div><div class="stat-label">Featured on homepage</div></div>
-      <div class="stat-card"><div class="stat-num">${articles.reduce((s,a)=>s+(a.readTime||0),0)}</div><div class="stat-label">Total minutes of content</div></div>`;
-    const recent = document.getElementById('recentList');
-    recent.innerHTML = articles.length ? articles.slice(0,3).map(a=>articleRowHTML(a)).join('') :
-      '<div style="padding:24px;text-align:center;color:var(--muted);font-size:14px;">No articles yet.</div>';
+      <div class="stat"><div class="n">${articles.length}</div><div class="l">Essays</div></div>
+      <div class="stat"><div class="n">${featured}</div><div class="l">Featured on the home page</div></div>
+      <div class="stat"><div class="n">${articles.reduce((s,a)=>s+(parseInt(a.readTime)||0),0)}</div><div class="l">Minutes of reading</div></div>`;
+    document.getElementById('recentList').innerHTML = articles.length ? articles.slice(0,3).map(articleRowHTML).join('') :
+      '<div class="empty-sm">No essays yet</div>';
   }
 
   function refreshArticleList() {
-    const articles = getArticles();
+    const articles = getArticles().filter(a => a.id !== 'preview_temp');
     const list = document.getElementById('allArticlesList');
     const empty = document.getElementById('noArticles');
     if(!articles.length){list.style.display='none';empty.style.display='block';return;}
     list.style.display='flex';empty.style.display='none';
-    list.innerHTML = articles.map(a=>articleRowHTML(a)).join('');
+    list.innerHTML = articles.map(articleRowHTML).join('');
   }
 
   function tagsHTML(tags) {
-    if(!tags) return '';
-    const arr = Array.isArray(tags)?tags:[tags];
-    return arr.map(t=>`<span class="art-tag ${TAG_CLASS[t]||'t-healthcare'}">${t}</span>`).join('');
+    const arr = Array.isArray(tags)?tags:(tags?[tags]:[]);
+    return arr.map(t=>`<span class="chip">${esc(LABEL[t]||t)}</span>`).join('');
   }
 
   function articleRowHTML(a) {
     const date = new Date(a.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-    return `<div class="article-row">
-      <div class="article-row-info">
-        <div class="article-row-title">${a.title}</div>
-        <div class="article-row-meta">
-          ${tagsHTML(a.tags)}
-          ${a.featured?'<span class="feat-badge">★ Featured</span>':''}
-          <span>${date}</span>
-          <span>${a.readTime} min read</span>
-        </div>
+    const id = esc(a.id);
+    return `<div class="row">
+      <div>
+        <div class="title">${esc(a.title)}</div>
+        <div class="meta">${tagsHTML(a.tags)}${a.featured?'<span class="chip star">★ Featured</span>':''}<span>${date}</span><span>${esc(a.readTime)} min read</span></div>
       </div>
-      <div class="article-row-actions">
-        <button class="btn btn-featured btn-sm ${a.featured?'on':''}" onclick="toggleFeatured('${a.id}')">${a.featured?'★ Featured':'☆ Feature'}</button>
-        <button class="btn btn-outline btn-sm" onclick="window.open('article.html?id=${a.id}','_blank')">View</button>
-        <button class="btn btn-outline btn-sm" onclick="editArticle('${a.id}')">Edit</button>
-        <button class="btn btn-red btn-sm" onclick="deleteArticle('${a.id}')">Delete</button>
+      <div class="acts">
+        <button class="btn btn-ghost btn-sm btn-star ${a.featured?'on':''}" onclick="toggleFeatured('${id}')">${a.featured?'★ Featured':'☆ Feature'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.open('/article/?id=${encodeURIComponent(a.id)}','_blank')">View</button>
+        <button class="btn btn-ghost btn-sm" onclick="editArticle('${id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteArticle('${id}')">Delete</button>
       </div>
     </div>`;
   }
@@ -369,19 +302,14 @@
     if(idx<0) return;
     articles[idx].featured = !articles[idx].featured;
     saveArticles(articles);
-    refreshArticleList();
-    refreshDashboard();
-    showToast(articles[idx].featured ? '★ Marked as featured!' : 'Removed from featured.');
+    refreshArticleList(); refreshDashboard();
+    showToast(articles[idx].featured ? 'Featured. Export articles.json to publish' : 'Removed from featured. Export articles.json to publish');
   }
 
   function resetEditor() {
     document.getElementById('editingId').value = '';
-    document.getElementById('editorTitle').textContent = 'New Article';
-    document.getElementById('artTitle').value = '';
-    document.getElementById('artExcerpt').value = '';
-    document.getElementById('artReadTime').value = '';
-    document.getElementById('artCoverImage').value = '';
-    document.getElementById('artBody').value = '';
+    document.getElementById('editorTitle').textContent = 'New essay';
+    ['artTitle','artExcerpt','artReadTime','artCoverImage','artBody'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('artFeatured').checked = false;
     ['tag-hc','tag-st','tag-mb','tag-bk'].forEach(id => document.getElementById(id).checked = false);
     mediaBlocks = [];
@@ -390,16 +318,14 @@
   }
 
   function getSelectedTags() {
-    return ['tag-hc','tag-st','tag-mb','tag-bk']
-      .filter(id => document.getElementById(id).checked)
-      .map(id => document.getElementById(id).value);
+    return ['tag-hc','tag-st','tag-mb','tag-bk'].filter(id => document.getElementById(id).checked).map(id => document.getElementById(id).value);
   }
 
   function editArticle(id) {
     const article = getArticles().find(a=>a.id===id);
     if(!article) return;
     document.getElementById('editingId').value = id;
-    document.getElementById('editorTitle').textContent = 'Edit Article';
+    document.getElementById('editorTitle').textContent = 'Edit essay';
     document.getElementById('artTitle').value = article.title||'';
     document.getElementById('artExcerpt').value = article.excerpt||'';
     document.getElementById('artReadTime').value = article.readTime||'';
@@ -411,72 +337,61 @@
     document.getElementById('tag-st').checked = tags.includes('Strategy');
     document.getElementById('tag-mb').checked = tags.includes('MBA Experience');
     document.getElementById('tag-bk').checked = tags.includes('Book Summary');
-    mediaBlocks = article.mediaBlocks||[];
+    mediaBlocks = (article.mediaBlocks||[]).slice();
     renderMediaBlocks();
     showView('new');
   }
 
   function cancelEdit() { resetEditor(); showView('articles'); }
 
-  function saveArticle() {
-    const title = document.getElementById('artTitle').value.trim();
-    if(!title){showToast('Please enter a title!');return;}
-    const tags = getSelectedTags();
-    if(!tags.length){showToast('Please select at least one tag!');return;}
-    const articles = getArticles();
-    const editingId = document.getElementById('editingId').value;
-    const article = {
-      id: editingId || Date.now().toString(),
-      title,
-      excerpt: document.getElementById('artExcerpt').value.trim(),
-      tags,
-      readTime: parseInt(document.getElementById('artReadTime').value)||5,
-      coverImage: document.getElementById('artCoverImage').value.trim(),
-      featured: document.getElementById('artFeatured').checked,
-      body: document.getElementById('artBody').value,
-      mediaBlocks: [...mediaBlocks],
-      date: editingId?(articles.find(a=>a.id===editingId)?.date||new Date().toISOString()):new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    if(editingId){
-      const idx = articles.findIndex(a=>a.id===editingId);
-      if(idx>-1) articles[idx]=article; else articles.unshift(article);
-    } else { articles.unshift(article); }
-    saveArticles(articles);
-    showToast('Article published! ✓');
-    resetEditor();
-    showView('articles');
-    setTimeout(() => downloadArticlesJSON(), 400);
-  }
-
-  function deleteArticle(id) {
-    if(!confirm('Delete this article? This cannot be undone.')) return;
-    const articles = getArticles().filter(a=>a.id!==id);
-    saveArticles(articles);
-    refreshArticleList();
-    refreshDashboard();
-    showToast('Article deleted.');
-    setTimeout(() => downloadArticlesJSON(), 400);
-  }
-
-  function previewArticle() {
-    const title = document.getElementById('artTitle').value.trim();
-    if(!title){showToast('Add a title first!');return;}
-    const tempId = 'preview_temp';
-    const articles = getArticles().filter(a=>a.id!==tempId);
-    articles.unshift({
-      id:tempId, title,
+  function collect(id, existing) {
+    return {
+      id,
+      title: document.getElementById('artTitle').value.trim(),
       excerpt: document.getElementById('artExcerpt').value.trim(),
       tags: getSelectedTags(),
       readTime: parseInt(document.getElementById('artReadTime').value)||5,
       coverImage: document.getElementById('artCoverImage').value.trim(),
       featured: document.getElementById('artFeatured').checked,
       body: document.getElementById('artBody').value,
-      mediaBlocks:[...mediaBlocks],
-      date: new Date().toISOString()
-    });
+      mediaBlocks: [...mediaBlocks],
+      date: existing && existing.date || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function saveArticle() {
+    if(!document.getElementById('artTitle').value.trim()){showToast('Please add a title');return;}
+    if(!getSelectedTags().length){showToast('Please pick at least one tag');return;}
+    const articles = getArticles().filter(a => a.id !== 'preview_temp');
+    const editingId = document.getElementById('editingId').value;
+    const existing = editingId ? articles.find(a=>a.id===editingId) : null;
+    const article = collect(editingId || Date.now().toString(), existing);
+    if(editingId){
+      const idx = articles.findIndex(a=>a.id===editingId);
+      if(idx>-1) articles[idx]=article; else articles.unshift(article);
+    } else { articles.unshift(article); }
     saveArticles(articles);
-    window.open('article.html?id='+tempId,'_blank');
+    showToast('Saved. Upload the downloaded articles.json to GitHub');
+    resetEditor();
+    showView('articles');
+    setTimeout(downloadArticlesJSON, 400);
+  }
+
+  function deleteArticle(id) {
+    if(!confirm('Delete this essay? This cannot be undone.')) return;
+    saveArticles(getArticles().filter(a=>a.id!==id));
+    refreshArticleList(); refreshDashboard();
+    showToast('Deleted. Upload the downloaded articles.json to GitHub');
+    setTimeout(downloadArticlesJSON, 400);
+  }
+
+  function previewArticle() {
+    if(!document.getElementById('artTitle').value.trim()){showToast('Add a title first');return;}
+    const articles = getArticles().filter(a=>a.id!=='preview_temp');
+    articles.unshift(collect('preview_temp', null));
+    saveArticles(articles);
+    window.open('/article/?id=preview_temp','_blank');
   }
 
   function toggleAddMedia() {
@@ -493,55 +408,45 @@
   }
   function addMediaBlock() {
     let block = {type:currentMediaType};
-    if(currentMediaType==='youtube'){const u=document.getElementById('mediaYoutubeUrl').value.trim();if(!u){showToast('Enter URL');return;}block.url=u;document.getElementById('mediaYoutubeUrl').value='';}
-    else if(currentMediaType==='slides'){const u=document.getElementById('mediaSlidesUrl').value.trim();if(!u){showToast('Enter URL');return;}block.url=u;document.getElementById('mediaSlidesUrl').value='';}
-    else if(currentMediaType==='pdf'){const u=document.getElementById('mediaPdfUrl').value.trim();if(!u){showToast('Enter URL');return;}block.url=u;document.getElementById('mediaPdfUrl').value='';}
-    else if(currentMediaType==='gallery'){const urls=document.getElementById('mediaGalleryUrls').value.trim().split('\n').filter(Boolean);if(!urls.length){showToast('Enter image URLs');return;}block.images=urls;document.getElementById('mediaGalleryUrls').value='';}
+    const take = id => { const el=document.getElementById(id); const v=el.value.trim(); el.value=''; return v; };
+    if(currentMediaType==='youtube'){const u=take('mediaYoutubeUrl');if(!u){showToast('Add a link');return;}block.url=u;}
+    else if(currentMediaType==='slides'){const u=take('mediaSlidesUrl');if(!u){showToast('Add a link');return;}block.url=u;}
+    else if(currentMediaType==='pdf'){const u=take('mediaPdfUrl');if(!u){showToast('Add a link');return;}block.url=u;}
+    else if(currentMediaType==='gallery'){const urls=take('mediaGalleryUrls').split('\n').map(x=>x.trim()).filter(Boolean);if(!urls.length){showToast('Add image links');return;}block.images=urls;}
     mediaBlocks.push(block);
     renderMediaBlocks();
     document.getElementById('addMediaForm').style.display='none';
-    showToast(`[MEDIA:${mediaBlocks.length-1}] added ✓`);
+    showToast(`Added. Put [MEDIA:${mediaBlocks.length-1}] in the text where it should appear`);
   }
   function removeMediaBlock(i){mediaBlocks.splice(i,1);renderMediaBlocks();}
-  const MEDIA_ICONS={youtube:'▶',slides:'📊',pdf:'📄',gallery:'🖼'};
-  const MEDIA_LABELS={youtube:'YouTube Video',slides:'Slides / PPT',pdf:'PDF Document',gallery:'Photo Gallery'};
+  const MEDIA_LABELS={youtube:'YouTube video',slides:'Slides',pdf:'PDF',gallery:'Photo gallery'};
   function renderMediaBlocks(){
     const list=document.getElementById('mediaBlocksList');
-    if(!mediaBlocks.length){list.innerHTML='<div class="media-placeholder">No media yet. Add videos, slides, PDFs, or galleries.</div>';return;}
-    list.innerHTML='<div class="media-list">'+mediaBlocks.map((b,i)=>`
+    if(!mediaBlocks.length){list.innerHTML='<div class="empty-sm">No media yet</div>';return;}
+    list.innerHTML=mediaBlocks.map((b,i)=>`
       <div class="media-item">
-        <div style="font-size:20px;">${MEDIA_ICONS[b.type]||'📎'}</div>
-        <div class="media-item-info">
-          <div class="media-item-type">[MEDIA:${i}] · ${MEDIA_LABELS[b.type]}</div>
-          <div class="media-item-url">${b.url||(b.images?.length+' images')||''}</div>
-        </div>
-        <button class="btn btn-red btn-sm" onclick="removeMediaBlock(${i})">Remove</button>
-      </div>`).join('')+'</div>';
+        <div><div class="k">[MEDIA:${i}] · ${MEDIA_LABELS[b.type]||b.type}</div><div class="u">${esc(b.url||((b.images||[]).length+' images'))}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="removeMediaBlock(${i})">Remove</button>
+      </div>`).join('');
   }
 
   function showToast(msg){
     const t=document.getElementById('toast');
     t.textContent=msg;t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),2800);
+    clearTimeout(showToast.t); showToast.t=setTimeout(()=>t.classList.remove('show'),3200);
   }
-
-  renderMediaBlocks();
 
   function downloadArticlesJSON() {
     const articles = getArticles().filter(a => a.id !== 'preview_temp');
-    const json = JSON.stringify(articles, null, 2);
-    const blob = new Blob([json], {type: 'application/json'});
+    const blob = new Blob([JSON.stringify(articles, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = 'articles.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    a.href = url; a.download = 'articles.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('articles.json downloaded — upload to GitHub!');
   }
 
+  renderMediaBlocks();
 </script>
 </body>
 </html>
