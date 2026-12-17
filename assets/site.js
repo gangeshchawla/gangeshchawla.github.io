@@ -1,0 +1,128 @@
+/* Shared helpers for gangeshchawla.com */
+(function (w) {
+  var SUBSCRIBE_URL = 'https://script.google.com/macros/s/AKfycbxTe5cpbv3UbevtaCFX1eChNKowsgwbHNUWU22U6TcQQv6cP2fFSJYq9Vq2a2_1BLdr/exec';
+  var TAGS = ['Healthcare', 'Strategy', 'MBA Experience', 'Book Summary'];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    return /^(https?:\/\/|\/|\.\/|#|mailto:)/i.test(u) ? u : '';
+  }
+  function tagsOf(a) { return Array.isArray(a.tags) ? a.tags : (a.tags ? [a.tags] : []); }
+  function chips(a, extra) {
+    return (extra || '') + tagsOf(a).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+  }
+  function fmtDate(d, long) {
+    var dt = new Date(d);
+    if (isNaN(dt)) return '';
+    return dt.toLocaleDateString('en-IN', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' });
+  }
+  function isoDate(d) { var dt = new Date(d); return isNaN(dt) ? '' : dt.toISOString().slice(0, 10); }
+
+  function loadArticles() {
+    return fetch('/articles.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { try { return JSON.parse(localStorage.getItem('gc_articles') || '[]'); } catch (e) { return []; } })
+      .then(function (list) {
+        list = (Array.isArray(list) ? list : []).filter(function (a) { return a && a.id !== 'preview_temp'; });
+        list.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+        return list;
+      });
+  }
+
+  /* ---------- Markdown (small, safe subset) ---------- */
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, u) {
+      u = safeUrl(u.replace(/&amp;/g, '&')); return u ? '<img src="' + esc(u) + '" alt="' + alt + '" loading="lazy">' : '';
+    });
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, txt, u) {
+      u = safeUrl(u.replace(/&amp;/g, '&')); if (!u) return txt;
+      var ext = /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : '';
+      return '<a href="' + esc(u) + '"' + ext + '>' + txt + '</a>';
+    });
+    s = s.replace(/\*\*\s*([^*]+?)\s*\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
+    s = s.replace(/(^|\W)_([^_\s][^_]*?)_(?=\W|$)/g, '$1<em>$2</em>');
+    return s;
+  }
+  function ytId(u) {
+    var m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : '';
+  }
+  function media(b) {
+    if (!b) return '';
+    if (b.type === 'youtube') {
+      var id = ytId(b.url); if (!id) return '';
+      return '<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="Video" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>';
+    }
+    if (b.type === 'slides' || b.type === 'pdf') {
+      var u = safeUrl(b.url); if (!u) return '';
+      if (b.type === 'slides') u = u.replace(/\/pub(\?|$)/, '/embed$1');
+      return '<div class="embed' + (b.type === 'pdf' ? ' tall' : '') + '"><iframe src="' + esc(u) + '" title="' + (b.type === 'pdf' ? 'Document' : 'Slides') + '" loading="lazy" allowfullscreen></iframe></div>';
+    }
+    if (b.type === 'gallery') {
+      return '<div class="gallery">' + (b.images || []).map(function (u) {
+        u = safeUrl(u); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : '';
+      }).join('') + '</div>';
+    }
+    return '';
+  }
+  function markdown(src, blocks) {
+    var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n'), out = [], i = 0, para = [];
+    function flush() { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } }
+    while (i < lines.length) {
+      var l = lines[i], t = l.trim(), m;
+      if (!t) { flush(); i++; continue; }
+      if ((m = t.match(/^\[MEDIA:(\d+)\]$/i))) { flush(); out.push(media((blocks || [])[+m[1]])); i++; continue; }
+      if ((m = t.match(/^(#{1,6})\s+(.*)$/))) { flush(); var lv = Math.min(Math.max(m[1].length, 2), 4); out.push('<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>'); i++; continue; }
+      if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { flush(); out.push('<hr>'); i++; continue; }
+      if (/^>/.test(t)) { flush(); var q = []; while (i < lines.length && /^>/.test(lines[i].trim())) { q.push(lines[i].trim().replace(/^>\s?/, '')); i++; } out.push('<blockquote><p>' + inline(q.join(' ')) + '</p></blockquote>'); continue; }
+      if (/^([-*+])\s+/.test(t)) { flush(); var ul = []; while (i < lines.length && /^([-*+])\s+/.test(lines[i].trim())) { ul.push('<li>' + inline(lines[i].trim().replace(/^[-*+]\s+/, '')) + '</li>'); i++; } out.push('<ul>' + ul.join('') + '</ul>'); continue; }
+      if (/^\d+[.)]\s+/.test(t)) { flush(); var ol = []; while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) { ol.push('<li>' + inline(lines[i].trim().replace(/^\d+[.)]\s+/, '')) + '</li>'); i++; } out.push('<ol>' + ol.join('') + '</ol>'); continue; }
+      para.push(t); i++;
+    }
+    flush();
+    return out.join('\n');
+  }
+
+  /* ---------- Cards ---------- */
+  function card(a, opts) {
+    opts = opts || {};
+    var cover = safeUrl(a.coverImage);
+    return '<a class="post' + (opts.compact ? ' compact' : '') + '" href="/article/?id=' + encodeURIComponent(a.id) + '">' +
+      '<div class="body">' +
+        '<div class="chips">' + chips(a, opts.label ? '<span class="chip hl">' + esc(opts.label) + '</span>' : '') + '</div>' +
+        '<h3>' + esc(a.title) + '</h3>' +
+        (a.excerpt ? '<p>' + esc(a.excerpt) + '</p>' : '') +
+        '<div class="meta"><span><time datetime="' + isoDate(a.date) + '">' + fmtDate(a.date, true) + '</time> · ' + esc(a.readTime || 5) + ' min read</span><b>Read it →</b></div>' +
+      '</div>' +
+      (cover && !opts.compact ? '<div class="cover"><img src="' + esc(cover) + '" alt="" loading="lazy"></div>' : '') +
+    '</a>';
+  }
+
+  /* ---------- Subscribe (Google Sheet via Apps Script) ---------- */
+  function wireSubscribe(form) {
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = (form.querySelector('[name=name]') || {}).value || '';
+      var email = (form.querySelector('[name=email]') || {}).value || '';
+      var msg = form.querySelector('.form-msg'), btn = form.querySelector('button');
+      email = email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email'; msg.className = 'form-msg err'; return; }
+      btn.disabled = true;
+      fetch(SUBSCRIBE_URL + '?name=' + encodeURIComponent(name.trim() || 'Friend') + '&email=' + encodeURIComponent(email), { method: 'GET', mode: 'no-cors' })
+        .then(function () { form.reset(); msg.textContent = "You're subscribed. Thank you!"; msg.className = 'form-msg ok'; if (w.gtag) gtag('event', 'subscribe'); })
+        .catch(function () { msg.textContent = 'Something went wrong. Please try again'; msg.className = 'form-msg err'; })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
+  w.GC = { esc: esc, safeUrl: safeUrl, tagsOf: tagsOf, chips: chips, fmtDate: fmtDate, isoDate: isoDate, loadArticles: loadArticles, markdown: markdown, card: card, wireSubscribe: wireSubscribe, TAGS: TAGS };
+  document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
+})(window);
