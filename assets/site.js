@@ -22,6 +22,12 @@
     return dt.toLocaleDateString('en-IN', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' });
   }
   function isoDate(d) { var dt = new Date(d); return isNaN(dt) ? '' : dt.toISOString().slice(0, 10); }
+  function slugify(s) {
+    return String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/['’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/, '') || 'essay';
+  }
+  function slugOf(a) { return a.slug ? slugify(a.slug) : slugify(a.title); }
+  function essayPath(a) { return '/essays/' + slugOf(a) + '/'; }
 
   function loadArticles() {
     return fetch('/articles.json?v=' + Date.now(), { cache: 'no-store' })
@@ -94,7 +100,7 @@
   function card(a, opts) {
     opts = opts || {};
     var cover = safeUrl(a.coverImage);
-    return '<a class="post' + (opts.compact ? ' compact' : '') + '" href="/article/?id=' + encodeURIComponent(a.id) + '">' +
+    return '<a class="post' + (opts.compact ? ' compact' : '') + '" href="' + essayPath(a) + '">' +
       '<div class="body">' +
         '<div class="chips">' + chips(a, opts.label ? '<span class="chip hl">' + esc(opts.label) + '</span>' : '') + '</div>' +
         '<h3>' + esc(a.title) + '</h3>' +
@@ -123,6 +129,6 @@
     });
   }
 
-  w.GC = { esc: esc, safeUrl: safeUrl, tagsOf: tagsOf, chips: chips, fmtDate: fmtDate, isoDate: isoDate, loadArticles: loadArticles, markdown: markdown, card: card, wireSubscribe: wireSubscribe, TAGS: TAGS };
-  document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
+  w.GC = { esc: esc, slugify: slugify, slugOf: slugOf, essayPath: essayPath, safeUrl: safeUrl, tagsOf: tagsOf, chips: chips, fmtDate: fmtDate, isoDate: isoDate, loadArticles: loadArticles, markdown: markdown, card: card, wireSubscribe: wireSubscribe, TAGS: TAGS };
+  if (w.document && document.querySelectorAll) document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
 })(window);
