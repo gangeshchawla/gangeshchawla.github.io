@@ -86,12 +86,17 @@ body{background:var(--paper)}
     <p>Write and manage your essays</p>
     <form onsubmit="login();return false;">
       <div class="field">
-        <label for="passwordInput">Password</label>
-        <input type="password" id="passwordInput" autocomplete="current-password" placeholder="Enter your password">
+        <label for="passwordInput" id="pwLabel">Password</label>
+        <input type="password" id="passwordInput" autocomplete="current-password" placeholder="Enter your password" required>
       </div>
-      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Sign in <span class="ar" aria-hidden="true">→</span></button>
+      <div class="field" id="confirmField" style="display:none">
+        <label for="passwordConfirm">Type it again</label>
+        <input type="password" id="passwordConfirm" autocomplete="new-password" placeholder="Same password">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center"><span id="loginBtnText">Sign in</span> <span class="ar" aria-hidden="true">→</span></button>
     </form>
     <div class="err" id="loginError" role="alert">Incorrect password</div>
+    <p class="tip" id="resetTip" style="margin:18px 0 0;font-size:14px">Forgot it? <a href="#" onclick="resetPassword();return false;" style="color:var(--accent);font-weight:600">Set a new one</a>. Your saved essays stay</p>
   </div>
 </div>
 
@@ -212,20 +217,58 @@ body{background:var(--paper)}
 
 <script src="/assets/site.js"></script>
 <script>
-  const PASSWORD = 'gangesh2025'; // Visible to anyone who views this page's source. It only protects this editor, not your site.
+  // No password is stored in this page. Each browser sets its own; only a salted PBKDF2 hash is kept in localStorage.
+  // Note: this only locks this editor in this browser. Publishing always needs your GitHub account.
+  const PW_KEY = 'gc_admin_pw';
   let mediaBlocks = [];
   let currentMediaType = 'youtube';
   const LABEL = { Healthcare:'Healthcare', Strategy:'Strategy', 'MBA Experience':'MBA life', 'Book Summary':'Books' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  function login() {
-    if (document.getElementById('passwordInput').value === PASSWORD) {
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('adminPanel').style.display = 'grid';
-      seedFromPublished().then(refreshDashboard);
-    } else {
-      document.getElementById('loginError').style.display = 'block';
+  const enc = new TextEncoder();
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  async function hashPw(pw, saltB64, iter) {
+    const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, key, 256));
+  }
+  function storedPw() { try { return JSON.parse(localStorage.getItem(PW_KEY) || 'null'); } catch { return null; } }
+  function setupMode(on) {
+    document.getElementById('confirmField').style.display = on ? 'block' : 'none';
+    document.getElementById('passwordConfirm').required = on;
+    document.getElementById('pwLabel').textContent = on ? 'Create a password for this browser' : 'Password';
+    document.getElementById('passwordInput').autocomplete = on ? 'new-password' : 'current-password';
+    document.getElementById('passwordInput').placeholder = on ? 'At least 8 characters' : 'Enter your password';
+    document.getElementById('loginBtnText').textContent = on ? 'Set password and open' : 'Sign in';
+    document.getElementById('resetTip').style.display = on ? 'none' : 'block';
+  }
+  function showErr(t) { const e = document.getElementById('loginError'); e.textContent = t; e.style.display = 'block'; }
+  function openPanel() {
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'grid';
+    seedFromPublished().then(refreshDashboard);
+  }
+  async function login() {
+    const pw = document.getElementById('passwordInput').value;
+    const rec = storedPw();
+    if (!rec) {
+      if (pw.length < 8) return showErr('Use at least 8 characters');
+      if (pw !== document.getElementById('passwordConfirm').value) return showErr('The two passwords do not match');
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iter = 310000;
+      localStorage.setItem(PW_KEY, JSON.stringify({ salt, iter, hash: await hashPw(pw, salt, iter) }));
+      setupMode(false);
+      return openPanel();
     }
+    if (await hashPw(pw, rec.salt, rec.iter) === rec.hash) openPanel();
+    else showErr('Incorrect password');
+  }
+  function resetPassword() {
+    if (!confirm('Set a new admin password for this browser? Your saved essays are kept.')) return;
+    localStorage.removeItem(PW_KEY);
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('loginError').style.display = 'none';
+    setupMode(true);
   }
   function logout() {
     document.getElementById('loginScreen').style.display = 'flex';
@@ -471,6 +514,7 @@ body{background:var(--paper)}
   }
 
   renderMediaBlocks();
+  setupMode(!storedPw());
 </script>
 </body>
 </html>
