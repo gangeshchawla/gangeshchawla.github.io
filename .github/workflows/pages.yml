@@ -1,11 +1,19 @@
-# Builds the site (essay pages, listings, sitemap) and publishes it to GitHub Pages.
-# Runs on every push to main, e.g. after you upload a new articles.json.
+# Runs on every push to main (for example after you upload a new articles.json):
+#   1. builds the site (essay pages, listings, sitemap)
+#   2. publishes it to GitHub Pages
+#   3. tells search engines which pages are new or changed (IndexNow)
+# If the build fails, the live site stays as it was and GitHub emails you.
 name: Build and publish site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      submit_all:
+        description: 'Ping search engines with every page, not just changed ones'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +35,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Save the live sitemap (to spot what changed)
+        run: curl -fsSL "https://gangeshchawla.com/sitemap.xml?nocache=$(date +%s)" -o "$RUNNER_TEMP/old-sitemap.xml" || echo "" > "$RUNNER_TEMP/old-sitemap.xml"
       - name: Build site
         run: node scripts/build.mjs
       - uses: actions/configure-pages@v5
@@ -35,3 +45,10 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Tell search engines about new and changed pages
+        continue-on-error: true
+        env:
+          SUBMIT_ALL: ${{ inputs.submit_all && '1' || '0' }}
+        run: |
+          sleep 20
+          node scripts/indexnow.mjs "$RUNNER_TEMP/old-sitemap.xml" _site/sitemap.xml
