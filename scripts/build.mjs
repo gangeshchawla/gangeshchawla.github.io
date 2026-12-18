@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -150,6 +151,21 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(([u, d]) => `  <url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') +
   '\n</urlset>\n');
+
+// ---- Cache-busting: stamp shared CSS/JS links with a content hash so browsers never mix old and new files ----
+const ver = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 8);
+const stamps = { '/assets/site.js': ver('assets/site.js'), '/assets/site.css': ver('assets/site.css') };
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (e.name.endsWith('.html')) {
+      let s = fs.readFileSync(p, 'utf8');
+      for (const [f, v] of Object.entries(stamps)) s = s.split(`"${f}"`).join(`"${f}?v=${v}"`);
+      fs.writeFileSync(p, s);
+    }
+  }
+})(OUT);
 
 console.log(`Built ${articles.length} essay page(s): ${articles.map(a => GC.essayPath(a)).join(', ') || 'none'}`);
 console.log(`Sitemap: ${urls.length} URLs`);
