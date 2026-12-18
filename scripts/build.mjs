@@ -1,0 +1,155 @@
+// Builds the deployable site into _site/ from the repo and articles.json.
+// Run locally with: node scripts/build.mjs   (no packages needed)
+// GitHub Actions runs it on every push (see .github/workflows/pages.yml).
+//
+// What it makes:
+//   /essays/<slug>/index.html  one static, fully rendered page per essay
+//   home + /perspectives/      essay cards rendered into the HTML (links Google can follow)
+//   /sitemap.xml               all pages plus every essay not hidden from search
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, '_site');
+const SITE = 'https://gangeshchawla.com';
+const SKIP = new Set(['_site', '_templates', 'scripts', '.github', '.git', 'node_modules', 'README.md', '.DS_Store']);
+
+// ---- Load the browser helpers (assets/site.js) so pages render exactly like the live site ----
+const sandbox = { window: {} };
+sandbox.window.window = sandbox.window;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/site.js'), 'utf8'), sandbox);
+const GC = sandbox.window.GC;
+if (!GC || !GC.markdown) throw new Error('Could not load GC helpers from assets/site.js');
+
+// ---- Read and check essays ----
+let articles = JSON.parse(fs.readFileSync(path.join(ROOT, 'articles.json'), 'utf8'));
+if (!Array.isArray(articles)) throw new Error('articles.json must be a list');
+articles = articles.filter(a => a && a.id && a.title && a.id !== 'preview_temp');
+articles.sort((a, b) => new Date(b.date) - new Date(a.date));
+const seen = new Map();
+for (const a of articles) {
+  const s = GC.slugOf(a);
+  if (seen.has(s)) throw new Error(`Two essays share the web address /essays/${s}/ ("${seen.get(s)}" and "${a.title}"). Change one title or slug in /admin/.`);
+  seen.set(s, a.title);
+}
+
+// ---- Copy the repo into _site ----
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+for (const name of fs.readdirSync(ROOT)) {
+  if (SKIP.has(name)) continue;
+  fs.cpSync(path.join(ROOT, name), path.join(OUT, name), { recursive: true });
+}
+fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+
+const esc = GC.esc;
+const attr = s => esc(String(s == null ? '' : s).replace(/\s+/g, ' ').trim());
+const today = new Date().toISOString().slice(0, 10);
+const full = a => SITE + GC.essayPath(a);
+const descOf = a => (a.excerpt || '').trim() || `An essay by Gangesh Chawla: ${a.title}`;
+const absImg = u => { u = GC.safeUrl(u); return !u ? '' : (u.startsWith('/') ? SITE + u : u); };
+const jsonLd = obj => JSON.stringify(obj, null, 0).replace(/</g, '\\u003c');
+
+// ---- Essay pages ----
+const tpl = fs.readFileSync(path.join(ROOT, '_templates/essay.html'), 'utf8');
+for (const a of articles) {
+  const url = full(a);
+  const desc = descOf(a);
+  const cover = GC.safeUrl(a.coverImage);
+  const image = absImg(a.coverImage) || `${SITE}/assets/og-image.jpg`;
+  const others = articles.filter(x => x !== a);
+  const sameTopic = others.filter(x => GC.tagsOf(x).some(t => GC.tagsOf(a).includes(t)));
+  const more = [...sameTopic, ...others.filter(x => !sameTopic.includes(x))].slice(0, 3);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting', '@id': url + '#article', headline: a.title, description: desc,
+        datePublished: a.date, dateModified: a.updatedAt || a.date, url, mainEntityOfPage: url,
+        image, keywords: GC.tagsOf(a).join(', '), inLanguage: 'en-IN',
+        wordCount: String(a.body || '').split(/\s+/).filter(Boolean).length,
+        author: { '@type': 'Person', '@id': SITE + '/#person', name: 'Gangesh Chawla', url: SITE + '/about/' },
+        publisher: { '@type': 'Person', '@id': SITE + '/#person', name: 'Gangesh Chawla' },
+        isPartOf: { '@type': 'Blog', '@id': SITE + '/perspectives/#blog', name: 'Perspectives', url: SITE + '/perspectives/' }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+          { '@type': 'ListItem', position: 2, name: 'Writing', item: SITE + '/perspectives/' },
+          { '@type': 'ListItem', position: 3, name: a.title, item: url }
+        ]
+      }
+    ]
+  };
+  const vals = {
+    TITLE: attr(a.title), DESC: attr(desc), URL: url, IMAGE: esc(image),
+    IMAGE_SIZE: cover ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n',
+    ROBOTS: a.hideFromSearch ? 'noindex, follow' : 'index, follow, max-image-preview:large',
+    PUBLISHED: esc(a.date), MODIFIED: esc(a.updatedAt || a.date),
+    ARTICLE_TAGS: GC.tagsOf(a).map(t => `<meta property="article:tag" content="${attr(t)}">\n`).join(''),
+    JSONLD: jsonLd(ld),
+    CHIPS: GC.chips(a),
+    LEDE: a.excerpt ? `<p class="lede">${esc(a.excerpt)}</p>` : '',
+    DATE_ISO: GC.isoDate(a.date), DATE_LONG: GC.fmtDate(a.date, true), READTIME: esc(a.readTime || 5),
+    COVER: cover ? `<figure class="hero-img"><img src="${esc(cover)}" alt=""></figure>` : '',
+    BODY: a.body ? GC.markdown(a.body, a.mediaBlocks) : `<p>${esc(a.excerpt || '')}</p>`,
+    URL_ENC: encodeURIComponent(url), TITLE_ENC: encodeURIComponent(a.title),
+    MORE: more.length ? `  <section class="wrap" style="padding-bottom:72px" aria-labelledby="more-h">
+    <div class="section-head" style="margin-bottom:0"><div><h2 id="more-h">More essays</h2></div><a class="all-link ul" href="/perspectives/">All essays →</a></div>
+    <div class="grid-posts">${more.map(x => GC.card(x, { compact: true })).join('')}</div>
+  </section>
+` : ''
+  };
+  const html = tpl.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => {
+    if (!(k in vals)) throw new Error('Unknown template field ' + k);
+    return vals[k];
+  });
+  const dir = path.join(OUT, 'essays', GC.slugOf(a));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), html);
+}
+
+// ---- Essay cards in the home and Writing pages (same logic as their scripts) ----
+function fill(file, marker, html) {
+  const p = path.join(OUT, file);
+  let s = fs.readFileSync(p, 'utf8');
+  const re = new RegExp(`<!--BUILD:${marker}-->[\\s\\S]*?<!--/BUILD:${marker}-->`);
+  if (!re.test(s)) throw new Error(`Marker ${marker} missing in ${file}`);
+  s = s.replace(re, html);
+  fs.writeFileSync(p, s);
+  return s;
+}
+if (articles.length) {
+  const feat = articles.filter(a => a.featured);
+  const show = (feat.length ? feat : articles).slice(0, 3);
+  let home = fill('index.html', 'HOME_POSTS', show.map((a, i) => GC.card(a, { label: a.featured ? 'Featured' : (i === 0 ? 'Latest' : '') })).join('\n'));
+  if (show.length > 1) home = home.replace('<div id="posts">', '<div id="posts" class="stack">');
+  fs.writeFileSync(path.join(OUT, 'index.html'), home);
+} else {
+  fill('index.html', 'HOME_POSTS', '');
+}
+fill('perspectives/index.html', 'FEATURED', articles.filter(a => a.featured).map(a => GC.card(a, { label: 'Featured' })).join('\n'));
+let persp = fill('perspectives/index.html', 'LIST', articles.filter(a => !a.featured).map(a => GC.card(a, { compact: true })).join('\n'));
+if (!articles.length) persp = persp.replace('<div id="empty" class="empty" hidden>', '<div id="empty" class="empty">');
+fs.writeFileSync(path.join(OUT, 'perspectives/index.html'), persp);
+
+// ---- Sitemap ----
+const listed = articles.filter(a => !a.hideFromSearch);
+const newest = listed.length ? GC.isoDate(listed.map(a => a.updatedAt || a.date).sort().pop()) : today;
+const urls = [
+  [SITE + '/', newest > '2026-12-18' ? newest : '2026-12-18'],
+  [SITE + '/about/', '2026-12-18'],
+  [SITE + '/perspectives/', newest > '2026-12-18' ? newest : '2026-12-18'],
+  ...listed.map(a => [full(a), GC.isoDate(a.updatedAt || a.date)])
+];
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map(([u, d]) => `  <url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') +
+  '\n</urlset>\n');
+
+console.log(`Built ${articles.length} essay page(s): ${articles.map(a => GC.essayPath(a)).join(', ') || 'none'}`);
+console.log(`Sitemap: ${urls.length} URLs`);
