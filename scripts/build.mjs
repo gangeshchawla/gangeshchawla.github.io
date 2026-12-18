@@ -218,7 +218,7 @@ const CSP_SKIP = ['admin', 'dashboard'].map(d => path.join(OUT, d) + path.sep);
     const hashes = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
     const csp = [
       "default-src 'self'",
-      `script-src 'self' ${hashes.join(' ')} https://www.googletagmanager.com`.replace(/\s+/g, ' '),
+      `script-src 'self' ${hashes.join(' ')} https://www.googletagmanager.com https://gangeshchawla.us2.list-manage.com`.replace(/\s+/g, ' '),
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self'",
