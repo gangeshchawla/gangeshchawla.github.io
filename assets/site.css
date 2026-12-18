@@ -174,6 +174,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 .subscribe input:focus{outline:none;border-color:var(--accent)}
 .subscribe button{min-height:54px;padding:0 26px}
 .subscribe button:disabled{opacity:.6;cursor:wait}
+.hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.form-note{flex-basis:100%;margin:0 0 0 8px;font-size:14px;color:var(--muted)}
+.form-note a{color:var(--accent);font-weight:600}
 .form-msg{flex-basis:100%;margin:2px 0 0 8px;font-size:15px;min-height:1.2em}
 .form-msg.ok{color:#1E7A4F;font-weight:600}
 .form-msg.err{color:#B42318;font-weight:600}
@@ -219,3 +222,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 .author p{margin:0;font-size:16px;color:var(--body)}
 .preview-bar{background:#FFF4CE;color:#5C4400;text-align:center;font-size:14px;font-weight:600;padding:10px}
 @media (max-width:640px){.article{padding:36px 20px 24px}.prose{font-size:19px}.author{flex-direction:column;align-items:flex-start}}
+
+/* privacy page */
+.legal{padding-bottom:96px}
+.legal>*{max-width:720px}
+.updated{font-size:15px!important;margin-top:14px!important;color:var(--muted)!important}
+.legal h2{font-size:28px;margin:40px 0 10px}
+.legal p,.legal li{color:var(--body)}
+.legal a{color:var(--accent);font-weight:600}

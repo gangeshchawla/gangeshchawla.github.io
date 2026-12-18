@@ -24,7 +24,7 @@
   function isoDate(d) { var dt = new Date(d); return isNaN(dt) ? '' : dt.toISOString().slice(0, 10); }
   function slugify(s) {
     return String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/['’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/, '') || 'essay';
+      .replace(/['’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(.{0,70})(-.*)?$/, '$1').replace(/-+$/, '').slice(0, 70) || 'essay';
   }
   function slugOf(a) { return a.slug ? slugify(a.slug) : slugify(a.title); }
   function essayPath(a) { return '/essays/' + slugOf(a) + '/'; }
@@ -112,15 +112,19 @@
   }
 
   /* ---------- Subscribe (Google Sheet via Apps Script) ---------- */
+  var LOADED = Date.now();
   function wireSubscribe(form) {
     if (!form) return;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = (form.querySelector('[name=name]') || {}).value || '';
       var email = (form.querySelector('[name=email]') || {}).value || '';
+      var trap = (form.querySelector('[name=website]') || {}).value || '';
       var msg = form.querySelector('.form-msg'), btn = form.querySelector('button');
       email = email.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email'; msg.className = 'form-msg err'; return; }
+      // Spam trap: bots fill the hidden field or submit within a couple of seconds. Pretend it worked, send nothing.
+      if (trap || Date.now() - LOADED < 2500) { form.reset(); msg.textContent = "You're subscribed. Thank you!"; msg.className = 'form-msg ok'; return; }
       btn.disabled = true;
       fetch(SUBSCRIBE_URL + '?name=' + encodeURIComponent(name.trim() || 'Friend') + '&email=' + encodeURIComponent(email), { method: 'GET', mode: 'no-cors' })
         .then(function () { form.reset(); msg.textContent = "You're subscribed. Thank you!"; msg.className = 'form-msg ok'; if (w.gtag) gtag('event', 'subscribe'); })
@@ -130,5 +134,16 @@
   }
 
   w.GC = { esc: esc, slugify: slugify, slugOf: slugOf, essayPath: essayPath, safeUrl: safeUrl, tagsOf: tagsOf, chips: chips, fmtDate: fmtDate, isoDate: isoDate, loadArticles: loadArticles, markdown: markdown, card: card, wireSubscribe: wireSubscribe, TAGS: TAGS };
-  if (w.document && document.querySelectorAll) document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
+  /* ---------- Contact links are stored encoded so spam bots reading the HTML can't harvest them ---------- */
+  function revealContacts() {
+    document.querySelectorAll('a[data-x]').forEach(function (a) {
+      try { a.href = atob(a.getAttribute('data-x')).split('').reverse().join(''); } catch (e) {}
+      if (/^https?:/.test(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    });
+  }
+
+  if (w.document && document.querySelectorAll) {
+    document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
+    revealContacts();
+  }
 })(window);
