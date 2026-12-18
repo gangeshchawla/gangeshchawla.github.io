@@ -2,6 +2,23 @@
 (function (w) {
   var SUBSCRIBE_URL = 'https://script.google.com/macros/s/AKfycbxTe5cpbv3UbevtaCFX1eChNKowsgwbHNUWU22U6TcQQv6cP2fFSJYq9Vq2a2_1BLdr/exec';
   var TAGS = ['Healthcare', 'Strategy', 'MBA Experience', 'Book Summary'];
+  // Mailchimp audience (sends new essays by email). These IDs are public: they appear in any Mailchimp signup form.
+  var MC = { host: 'https://gangeshchawla.us2.list-manage.com', u: 'f324aa9c5b3df52faed79876d', id: '7006a7c890', f: '0080c1e1f0' };
+
+  // Mailchimp accepts signups from other sites only through JSONP
+  function mailchimpSubscribe(email, name) {
+    return new Promise(function (resolve, reject) {
+      var cb = 'gcmc' + Date.now(), s = document.createElement('script'), done = false;
+      var timer = setTimeout(function () { finish(); reject(new Error('timeout')); }, 12000);
+      function finish() { done = true; clearTimeout(timer); try { delete w[cb]; } catch (e) { w[cb] = undefined; } s.remove(); }
+      w[cb] = function (r) { if (done) return; finish(); resolve(r || {}); };
+      s.onerror = function () { if (done) return; finish(); reject(new Error('network')); };
+      s.src = MC.host + '/subscribe/post-json?u=' + MC.u + '&id=' + MC.id + '&f_id=' + MC.f +
+        '&EMAIL=' + encodeURIComponent(email) + '&FNAME=' + encodeURIComponent(name) +
+        '&b_' + MC.u + '_' + MC.id + '=&c=' + cb;
+      document.head.appendChild(s);
+    });
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -126,8 +143,25 @@
       // Spam trap: bots fill the hidden field or submit within a couple of seconds. Pretend it worked, send nothing.
       if (trap || Date.now() - LOADED < 2500) { form.reset(); msg.textContent = "You're subscribed. Thank you!"; msg.className = 'form-msg ok'; return; }
       btn.disabled = true;
-      fetch(SUBSCRIBE_URL + '?name=' + encodeURIComponent(name.trim() || 'Friend') + '&email=' + encodeURIComponent(email), { method: 'GET', mode: 'no-cors' })
-        .then(function () { form.reset(); msg.textContent = "You're subscribed. Thank you!"; msg.className = 'form-msg ok'; if (w.gtag) gtag('event', 'subscribe'); })
+      name = name.trim();
+      // Backup copy in the Google Sheet (also what the dashboard links to). Fire and forget.
+      fetch(SUBSCRIBE_URL + '?name=' + encodeURIComponent(name || 'Friend') + '&email=' + encodeURIComponent(email), { method: 'GET', mode: 'no-cors' }).catch(function () {});
+      mailchimpSubscribe(email, name)
+        .then(function (r) {
+          var m = String(r.msg || '');
+          if (r.result === 'success') {
+            form.reset();
+            msg.textContent = /confirm/i.test(m) ? 'Almost done. Check your inbox to confirm' : "You're subscribed. Thank you!";
+            msg.className = 'form-msg ok';
+            if (w.gtag) gtag('event', 'subscribe');
+          } else if (/already subscribed/i.test(m)) {
+            form.reset(); msg.textContent = "You're already subscribed. Thank you!"; msg.className = 'form-msg ok';
+          } else if (/too many/i.test(m)) {
+            msg.textContent = 'Too many attempts. Please try again in a few minutes'; msg.className = 'form-msg err';
+          } else {
+            msg.textContent = 'Please check your email address and try again'; msg.className = 'form-msg err';
+          }
+        })
         .catch(function () { msg.textContent = 'Something went wrong. Please try again'; msg.className = 'form-msg err'; })
         .then(function () { btn.disabled = false; });
     });
