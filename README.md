@@ -4,7 +4,8 @@ Personal site of Gangesh Chawla, hosted free on GitHub Pages.
 
 ## Pages
 - `/` home · `/about/` · `/perspectives/` all essays · `/essays/<web-address>/` one essay
-- `/admin/` write and manage essays (not indexed by search engines)
+- `/admin/` write and manage essays (not indexed). Each browser sets its own admin password on first visit
+- `/privacy/` privacy note · `/feed.xml` RSS feed of essays
 - `/dashboard/` Google Analytics and subscriber dashboard (not indexed)
 - `/article/?id=…` old essay links; they now forward to `/essays/…` (also used for admin previews)
 
@@ -26,6 +27,11 @@ Ticking **Hide from Google** in admin keeps an essay on the site but out of sear
   `_templates/essay.html`, renders essay cards into `index.html` and `perspectives/index.html`
   (between `<!--BUILD:…-->` markers) and writes `sitemap.xml`.
 - `.github/workflows/pages.yml` runs the build, publishes `_site/` and runs `scripts/indexnow.mjs` on every push to `main`.
+- `scripts/og.py` (Python + Pillow) draws a 1200×630 share card for each essay without a cover image,
+  using fonts in `_templates/fonts/`.
+- Public pages get a Content Security Policy `<meta>` tag with hashes of their inline scripts, so only
+  this site's scripts and Google Analytics can run.
+- Email and WhatsApp links are stored encoded (`data-x`) and decoded by `site.js`, to keep them from spam bots.
 - `scripts/indexnow.mjs` compares the old and new sitemap and submits new, edited and removed pages to IndexNow.
   The key file `79dff21dc0d006a9af81ab0317cb260a.txt` in the repo root proves the site is yours; don't delete it.
 - Try it locally: `node scripts/build.mjs`, then `cd _site && python3 -m http.server`.
