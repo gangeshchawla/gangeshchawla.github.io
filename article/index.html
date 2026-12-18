@@ -6,7 +6,7 @@
 <title>Perspectives | Gangesh Chawla</title>
 <meta name="description" id="m-desc" content="An essay by Gangesh Chawla on healthcare strategy and growth.">
 <meta name="author" content="Gangesh Chawla">
-<meta name="robots" id="m-robots" content="index, follow, max-image-preview:large">
+<meta name="robots" id="m-robots" content="noindex, follow">
 <link rel="canonical" id="m-canon" href="https://gangeshchawla.com/perspectives/">
 <meta name="theme-color" content="#0F1B2D">
 <meta property="og:type" content="article">
@@ -44,6 +44,7 @@
   <article class="article" id="article">
     <a class="back ul" href="/perspectives/">← All essays</a>
     <p class="state" id="loading">Loading…</p>
+    <noscript><p class="state">Essays now live at their own pages. <a class="ul" href="/perspectives/">See all essays</a>.</p></noscript>
   </article>
 
   <section class="wrap" aria-labelledby="news-h">
@@ -92,7 +93,7 @@
     box.innerHTML='<a class="back ul" href="/perspectives/">← All essays</a><h1>Essay not found</h1><p class="lede">This link may be old. All essays are on the Perspectives page.</p>';
   }
   function render(a, preview){
-    var url='https://gangeshchawla.com/article/?id='+encodeURIComponent(a.id);
+    var url='https://gangeshchawla.com'+GC.essayPath(a);
     var desc=(a.excerpt||'').trim()||('An essay by Gangesh Chawla: '+a.title);
     document.title=a.title+' | Gangesh Chawla';
     setMeta('m-desc','content',desc); setMeta('m-ogt','content',a.title); setMeta('m-ogd','content',desc);
@@ -128,7 +129,7 @@
   if(isPreview){ var p=fromLocal(); if(p){ render(p,true); } else { notFound(); } return; }
   fetch('/articles.json?v='+Date.now(),{cache:'no-store'})
     .then(function(r){ return r.json(); })
-    .then(function(list){ var a=(list||[]).filter(function(x){ return String(x.id)===String(id); })[0]; if(a){ render(a,false); } else { notFound(); } })
+    .then(function(list){ var a=(list||[]).filter(function(x){ return String(x.id)===String(id); })[0]; if(a){ location.replace(GC.essayPath(a)); } else { notFound(); } })
     .catch(notFound);
 })();
 </script>
