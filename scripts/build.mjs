@@ -55,11 +55,14 @@ const jsonLd = obj => JSON.stringify(obj, null, 0).replace(/</g, '\\u003c');
 
 // ---- Essay pages ----
 const tpl = fs.readFileSync(path.join(ROOT, '_templates/essay.html'), 'utf8');
+const ogJobs = [];
 for (const a of articles) {
   const url = full(a);
   const desc = descOf(a);
   const cover = GC.safeUrl(a.coverImage);
-  const image = absImg(a.coverImage) || `${SITE}/assets/og-image.jpg`;
+  // Without a cover image, each essay gets its own share card (made by scripts/og.py after this build)
+  const image = absImg(a.coverImage) || `${url}og.png`;
+  ogJobs.push({ slug: GC.slugOf(a), title: a.title, excerpt: (a.excerpt || '').trim(), tags: GC.tagsOf(a), readTime: String(a.readTime || 5), cover: !!cover });
   const others = articles.filter(x => x !== a);
   const sameTopic = others.filter(x => GC.tagsOf(x).some(t => GC.tagsOf(a).includes(t)));
   const more = [...sameTopic, ...others.filter(x => !sameTopic.includes(x))].slice(0, 3);
@@ -87,7 +90,7 @@ for (const a of articles) {
   };
   const vals = {
     TITLE: attr(a.title), DESC: attr(desc), URL: url, IMAGE: esc(image),
-    IMAGE_SIZE: cover ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n',
+    IMAGE_SIZE: cover ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="' + attr(a.title) + '">\n',
     ROBOTS: a.hideFromSearch ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     PUBLISHED: esc(a.date), MODIFIED: esc(a.updatedAt || a.date),
     ARTICLE_TAGS: GC.tagsOf(a).map(t => `<meta property="article:tag" content="${attr(t)}">\n`).join(''),
@@ -155,6 +158,39 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   urls.map(([u, d]) => `  <url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') +
   '\n</urlset>\n');
 
+fs.writeFileSync(path.join(OUT, 'essays', '_og.json'), JSON.stringify(ogJobs.filter(j => !j.cover)));
+
+// ---- RSS feed (feed readers, and RSS-to-email tools like Mailchimp) ----
+const xmlEsc = t => String(t == null ? '' : t).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+const cdata = t => '<![CDATA[' + String(t).split(']]>').join(']]]]><![CDATA[>') + ']]>';
+const feedItems = listed.slice(0, 30).map(a => {
+  const html = (a.body ? GC.markdown(a.body, a.mediaBlocks) : `<p>${esc(a.excerpt || '')}</p>`).replace(/(src|href)="\//g, `$1="${SITE}/`);
+  return `    <item>
+      <title>${xmlEsc(a.title)}</title>
+      <link>${full(a)}</link>
+      <guid isPermaLink="true">${full(a)}</guid>
+      <pubDate>${new Date(a.date).toUTCString()}</pubDate>
+      <dc:creator>Gangesh Chawla</dc:creator>
+${GC.tagsOf(a).map(t => `      <category>${xmlEsc(t)}</category>`).join('\n')}
+      <description>${xmlEsc(descOf(a))}</description>
+      <content:encoded>${cdata(html)}</content:encoded>
+    </item>`;
+}).join('\n');
+fs.writeFileSync(path.join(OUT, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Gangesh Chawla</title>
+    <link>${SITE}/perspectives/</link>
+    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Essays on how healthcare businesses grow, compete and reach patients. Sometimes about MBA life, strategy and books.</description>
+    <language>en-IN</language>
+    <lastBuildDate>${(listed[0] ? new Date(listed.map(a => a.updatedAt || a.date).sort().pop()) : new Date('2026-12-18T00:00:00Z')).toUTCString()}</lastBuildDate>
+    <image><url>${SITE}/apple-touch-icon.png</url><title>Gangesh Chawla</title><link>${SITE}/</link></image>
+${feedItems}
+  </channel>
+</rss>
+`);
+
 // ---- Cache-busting: stamp shared CSS/JS links with a content hash so browsers never mix old and new files ----
 const ver = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 8);
 const stamps = { '/assets/site.js': ver('assets/site.js'), '/assets/site.css': ver('assets/site.css') };
@@ -167,6 +203,31 @@ const stamps = { '/assets/site.js': ver('assets/site.js'), '/assets/site.css': v
       for (const [f, v] of Object.entries(stamps)) s = s.split(`"${f}"`).join(`"${f}?v=${v}"`);
       fs.writeFileSync(p, s);
     }
+  }
+})(OUT);
+
+// ---- Content Security Policy for public pages: only our own scripts (by hash), Google Analytics and the subscribe endpoint ----
+// GitHub Pages can't send security headers, so this goes in a <meta> tag. /admin/ and /dashboard/ are skipped (inline handlers, Google sign-in).
+const CSP_SKIP = ['admin', 'dashboard'].map(d => path.join(OUT, d) + path.sep);
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { walk(p); continue; }
+    if (!e.name.endsWith('.html') || CSP_SKIP.some(d => p.startsWith(d))) continue;
+    let s = fs.readFileSync(p, 'utf8');
+    const hashes = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+    const csp = [
+      "default-src 'self'",
+      `script-src 'self' ${hashes.join(' ')} https://www.googletagmanager.com`.replace(/\s+/g, ' '),
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: https:",
+      "font-src 'self'",
+      "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://script.google.com https://script.googleusercontent.com",
+      "frame-src https://www.youtube-nocookie.com https://docs.google.com https://drive.google.com",
+      "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests'
+    ].join('; ');
+    s = s.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
+    fs.writeFileSync(p, s);
   }
 })(OUT);
 
