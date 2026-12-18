@@ -25,6 +25,7 @@
 <link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="alternate" type="application/rss+xml" title="Gangesh Chawla: essays" href="https://gangeshchawla.com/feed.xml">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YVV9ML4HJK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YVV9ML4HJK');</script>
 <script type="application/ld+json">
@@ -78,8 +79,10 @@
         <input id="sub-name" name="name" type="text" placeholder="Your name" autocomplete="name">
         <label class="sr" for="sub-email">Email address</label>
         <input id="sub-email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
+        <div class="hp" aria-hidden="true"><label for="sub-website">Leave this empty</label><input id="sub-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button class="btn btn-primary" type="submit">Subscribe <span class="ar" aria-hidden="true">→</span></button>
         <p class="form-msg" role="status" aria-live="polite"></p>
+        <p class="form-note">Your email is only used to send new posts. <a class="ul" href="/privacy/">Privacy</a></p>
       </form>
     </div>
   </section>
@@ -90,13 +93,13 @@
     <h2 id="contact-h">Say hello</h2>
     <p>Write to me about healthcare, strategy or anything else</p>
     <div class="btns">
-      <a class="btn btn-light" href="mailto:gangesh_chawla_pgp2027@isb.edu">Email me <span class="ar" aria-hidden="true">→</span></a>
+      <a class="btn btn-light" href="/#contact" data-x="dWRlLmJzaUA3MjAycGdwX2Fsd2FoY19oc2VnbmFnOm90bGlhbQ==">Email me <span class="ar" aria-hidden="true">→</span></a>
       <a class="btn btn-outline" href="https://www.linkedin.com/in/gangesh-chawla/" rel="me noopener" target="_blank">LinkedIn ↗</a>
-      <a class="btn btn-outline" href="https://wa.me/918700314908?text=Hi%20Gangesh%2C%20I%20came%20across%20your%20website!" rel="noopener" target="_blank">WhatsApp ↗</a>
+      <a class="btn btn-outline" href="/#contact" data-x="IWV0aXNiZXcwMiVydW95MDIlc3NvcmNhMDIlZW1hYzAyJUkwMiVDMiVoc2VnbmFHMDIlaUg9dHhldD84MDk0MTMwMDc4MTkvZW0uYXcvLzpzcHR0aA==" rel="noopener" target="_blank">WhatsApp ↗</a>
     </div>
   </div>
   <footer class="wrap site-footer">
-    <span>© 2026 Gangesh Chawla</span>
+    <span>© 2026 Gangesh Chawla · <a class="ul" href="/privacy/">Privacy</a> · <a class="ul" href="/feed.xml">RSS</a></span>
     <a class="ul" href="/">← Back to home</a>
   </footer>
 </section>
