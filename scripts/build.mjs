@@ -48,7 +48,6 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
 const esc = GC.esc;
 const attr = s => esc(String(s == null ? '' : s).replace(/\s+/g, ' ').trim());
-const today = new Date().toISOString().slice(0, 10);
 const full = a => SITE + GC.essayPath(a);
 const descOf = a => (a.excerpt || '').trim() || `An essay by Gangesh Chawla: ${a.title}`;
 const absImg = u => { u = GC.safeUrl(u); return !u ? '' : (u.startsWith('/') ? SITE + u : u); };
@@ -140,12 +139,16 @@ fs.writeFileSync(path.join(OUT, 'perspectives/index.html'), persp);
 
 // ---- Sitemap ----
 const listed = articles.filter(a => !a.hideFromSearch);
-const newest = listed.length ? GC.isoDate(listed.map(a => a.updatedAt || a.date).sort().pop()) : today;
+// lastmod uses the full timestamp so even a same-day edit counts as a change (used for search-engine pings)
+const stamp = d => { const t = new Date(d); return isNaN(t) ? '' : t.toISOString().replace(/\.\d{3}Z$/, 'Z'); };
+const BASE = '2026-12-18';
+const newest = listed.map(a => stamp(a.updatedAt || a.date)).sort().pop() || '';
+const listDate = newest > BASE ? newest : BASE;
 const urls = [
-  [SITE + '/', newest > '2026-12-18' ? newest : '2026-12-18'],
-  [SITE + '/about/', '2026-12-18'],
-  [SITE + '/perspectives/', newest > '2026-12-18' ? newest : '2026-12-18'],
-  ...listed.map(a => [full(a), GC.isoDate(a.updatedAt || a.date)])
+  [SITE + '/', listDate],
+  [SITE + '/about/', BASE],
+  [SITE + '/perspectives/', listDate],
+  ...listed.map(a => [full(a), stamp(a.updatedAt || a.date)])
 ];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
