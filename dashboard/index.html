@@ -78,11 +78,11 @@
     .hm-hour{font-size:9px;color:var(--ink);opacity:0.4;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;padding-bottom:3px;}
     .hm-cell{height:26px;border-radius:3px;background:var(--dim);}
     .journey-wrap{display:flex;gap:0;overflow-x:auto;padding-bottom:8px;}
-    .journey-step{flex-shrink:0;width:170px;}
+    .journey-step{flex-shrink:0;width:230px;}
     .journey-arrow{flex-shrink:0;display:flex;align-items:center;padding:0 8px;color:var(--muted);font-size:18px;margin-top:22px;}
     .journey-step-title{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;text-align:center;}
     .journey-page{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:5px;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
-    .journey-page-name{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;}
+    .journey-page-name{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;}
     .journey-page-pct{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted);}
     .data-table{width:100%;border-collapse:collapse;}
     .data-table tr{border-bottom:1px solid var(--border);}
@@ -103,7 +103,7 @@
     .realtime-pages{margin-top:20px;display:flex;flex-direction:column;gap:3px;}
     .rt-page{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--border);}
     .rt-page:last-child{border-bottom:none;}
-    .rt-page-name{color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;}
+    .rt-page-name{color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
     .rt-page-count{color:var(--green);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:500;}
     .loading{display:flex;align-items:center;justify-content:center;height:80px;color:var(--muted);font-size:13px;gap:8px;letter-spacing:0.04em;}
     .loading::before{content:'◌';font-size:16px;color:var(--accent);animation:spin 1.2s linear infinite;display:inline-block;}
@@ -115,8 +115,23 @@
     .install-actions{display:flex;gap:8px;}
     .install-yes{padding:7px 14px;background:var(--accent);color:var(--on-accent);border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Hanken Grotesk',system-ui,sans-serif;}
     .install-no{padding:7px 14px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;font-size:12px;cursor:pointer;font-family:'Hanken Grotesk',system-ui,sans-serif;}
+    .mtable{width:100%;border-collapse:collapse;font-size:13px;}
+    .mtable th{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:right;padding:0 0 10px 12px;white-space:nowrap;}
+    .mtable th:first-child,.mtable td:first-child{text-align:left;padding-left:0;}
+    .mtable td{padding:11px 0 11px 12px;border-top:1px solid var(--border);text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);vertical-align:top;white-space:nowrap;}
+    .mtable td:first-child{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:13px;color:var(--ink);white-space:normal;}
+    .mtable td.hl{color:var(--ink);}
+    .mtable .sub{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-family:'Hanken Grotesk',system-ui,sans-serif;}
+    .table-scroll{overflow-x:auto;}
+    .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px;}
+    .note a,.error-msg a{color:var(--accent);}
+    .banner{display:none;background:var(--card);border:1px solid var(--orange);color:var(--ink);border-radius:10px;padding:12px 16px;margin:16px 48px 0;font-size:13px;align-items:center;justify-content:space-between;gap:12px;}
+    .banner button{padding:6px 14px;background:var(--accent);color:var(--on-accent);border:none;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Hanken Grotesk',system-ui,sans-serif;}
+    .legend-inline{display:flex;gap:16px;font-size:11px;text-transform:none;letter-spacing:0;}
+    .legend-inline i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle;}
+    .scorecards.four{grid-template-columns:repeat(4,1fr);}
     @media(max-width:1200px){.scorecards{grid-template-columns:repeat(3,1fr);}.grid-2{grid-template-columns:1fr;}}
-    @media(max-width:768px){main{padding:16px;}.tabs{padding:0 16px;}header{padding:0 16px;}.grid-eq{grid-template-columns:1fr;}.scorecards{grid-template-columns:repeat(2,1fr);}.date-range-wrap{display:none;}}
+    @media(max-width:768px){.banner{margin:12px 16px 0;}.scorecards.four{grid-template-columns:repeat(2,1fr);}main{padding:16px;}.tabs{padding:0 16px;}header{padding:0 16px;}.grid-eq{grid-template-columns:1fr;}.scorecards{grid-template-columns:repeat(2,1fr);}.date-range-wrap{display:none;}}
   </style>
 </head>
 <body>
@@ -170,10 +185,14 @@
 
   <div class="tabs">
     <div class="tab active" onclick="switchTab('overview',this)">Overview</div>
-    <div class="tab" onclick="switchTab('content',this)">Content</div>
+    <div class="tab" onclick="switchTab('essays',this)">Essays</div>
+    <div class="tab" onclick="switchTab('search',this)">Google search</div>
+    <div class="tab" onclick="switchTab('content',this)">Pages</div>
     <div class="tab" onclick="switchTab('audience',this)">Audience</div>
     <div class="tab" onclick="switchTab('subscribers',this)">Subscribers</div>
   </div>
+
+  <div class="banner" id="expiredBanner"><span>Your sign-in has expired, so the numbers have stopped updating.</span><button onclick="signIn()">Sign in again</button></div>
 
   <div id="tab-overview" class="tab-content active">
     <main>
@@ -222,18 +241,53 @@
     </main>
   </div>
 
+  <div id="tab-essays" class="tab-content">
+    <main>
+      <div class="panel-full">
+        <div class="panel-title">Essay scorecard</div>
+        <div class="table-scroll" id="essayTable"><div class="loading">Fetching data</div></div>
+        <p class="note"><b>Reading time</b> is the average time each reader spent on the essay with it open on screen. <b>Read to the end</b> is the share of readers who scrolled at least 90% of the way down. <b>Google</b> columns show how often the essay appeared in Google results (impressions), how often it was clicked, and its average position; Google's figures run about 2 to 3 days behind.</p>
+      </div>
+    </main>
+  </div>
+
+  <div id="tab-search" class="tab-content">
+    <main>
+      <div class="scorecards four">
+        <div class="sc c-blue"><div class="sc-label">Clicks from Google</div><div class="sc-value v-blue" id="gClicks">-</div><div class="sc-delta" id="gd0"></div></div>
+        <div class="sc c-purple"><div class="sc-label">Times shown in Google</div><div class="sc-value v-purple" id="gImpr">-</div><div class="sc-delta" id="gd1"></div></div>
+        <div class="sc c-green"><div class="sc-label">Click rate</div><div class="sc-value v-green" id="gCtr">-</div><div class="sc-delta" id="gd2"></div></div>
+        <div class="sc c-orange"><div class="sc-label">Avg position</div><div class="sc-value v-orange" id="gPos">-</div><div class="sc-delta" id="gd3"></div></div>
+      </div>
+      <div class="panel-full">
+        <div class="panel-title">Google search over time <span class="legend-inline"><span><i style="background:var(--purple)"></i>Times shown</span><span><i style="background:var(--blue)"></i>Clicks</span></span></div>
+        <div class="chart-wrap"><canvas id="gscChart"></canvas></div>
+        <div id="gscMsg"></div>
+      </div>
+      <div class="panel-full">
+        <div class="panel-title">What people searched to find you</div>
+        <div class="table-scroll" id="gscQueries"><div class="loading">Fetching data</div></div>
+      </div>
+      <div class="panel-full">
+        <div class="panel-title">Your pages in Google</div>
+        <div class="table-scroll" id="gscPages"><div class="loading">Fetching data</div></div>
+        <p class="note">Google's search data runs about 2 to 3 days behind, and a new page appears here only after Google has indexed it. Position 1 is the top result; positions 1 to 10 are page one.</p>
+      </div>
+    </main>
+  </div>
+
   <div id="tab-content" class="tab-content">
     <main>
       <div class="grid-eq">
         <div class="panel"><div class="panel-title">Most read pages</div><div id="topPages"><div class="loading">Fetching data</div></div></div>
-        <div class="panel"><div class="panel-title">Avg time per page</div><div id="timePage"><div class="loading">Fetching data</div></div></div>
+        <div class="panel"><div class="panel-title">Avg reading time per page</div><div id="timePage"><div class="loading">Fetching data</div></div></div>
       </div>
       <div class="panel-full">
         <div class="panel-title">Traffic heatmap — hour by hour <span style="text-transform:none;letter-spacing:0;font-size:11px;">(darker = more visitors)</span></div>
         <div class="heatmap-wrap"><div class="heatmap" id="heatmap"><div class="loading">Fetching data</div></div></div>
       </div>
       <div class="panel-full">
-        <div class="panel-title">User journey — top page flows</div>
+        <div class="panel-title">How visitors arrive and what they read</div>
         <div class="journey-wrap" id="journeyWrap"><div class="loading">Fetching data</div></div>
       </div>
     </main>
@@ -256,12 +310,15 @@
     <main>
       <div class="grid-eq">
         <div class="panel">
-          <div class="panel-title">Subscriber list</div>
-          <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;">Your subscribers are stored in your Google Sheet. Click below to view the live list.</p>
-          <a href="https://docs.google.com/spreadsheets" target="_blank" style="display:inline-block;padding:11px 22px;background:var(--accent);color:var(--on-accent);border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;">Open Google Sheet</a>
+          <div class="panel-title">Your subscriber list</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;">New subscribers go to Mailchimp, which emails them each new essay, and a backup copy goes to your Google Sheet "Gangesh Newsletter".</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="https://us2.admin.mailchimp.com/audience/" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:var(--accent);color:var(--on-accent);border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;">Open Mailchimp</a>
+            <a href="https://drive.google.com/drive/search?q=Gangesh%20Newsletter" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;border:1px solid var(--border);color:var(--ink);border-radius:8px;font-size:13px;text-decoration:none;">Open Google Sheet</a>
+          </div>
         </div>
         <div class="panel">
-          <div class="panel-title">Perspectives page visits</div>
+          <div class="panel-title">Newsletter sign-ups <span id="subTotal" style="text-transform:none;letter-spacing:0;font-size:12px;"></span></div>
           <div id="subVisits"><div class="loading">Fetching data</div></div>
         </div>
       </div>
@@ -290,10 +347,14 @@
 <script>
 const CLIENT_ID   = '12846157879-tbeo4ibq8o39h4lv2j10avdcqd4k2v4a.apps.googleusercontent.com';
 const PROPERTY_ID = '527599578';
-const SCOPES      = 'https://www.googleapis.com/auth/analytics.readonly';
+const GA_SCOPE    = 'https://www.googleapis.com/auth/analytics.readonly';
+const GSC_SCOPE   = 'https://www.googleapis.com/auth/webmasters.readonly';
+const GSC_SITE    = 'sc-domain:gangeshchawla.com';
+const SITE        = 'https://gangeshchawla.com';
 const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbxTe5cpbv3UbevtaCFX1eChNKowsgwbHNUWU22U6TcQQv6cP2fFSJYq9Vq2a2_1BLdr/exec';
-let token, days=7, cs=null, ce=null, deferred=null, tsData=null;
-let contentLoaded=false, audienceLoaded=false;
+let token, days=7, cs=null, ce=null, deferred=null, tsData=null, gscData=null, gscOK=false, rtTimer=null, activeTab='overview';
+const loaded={};
+let ARTICLES=null;
 
 function toggleTheme(){
   var isLight=document.documentElement.classList.toggle('light');
@@ -301,7 +362,7 @@ function toggleTheme(){
   var b1=document.getElementById('loginThemeBtn'), b2=document.getElementById('dashThemeBtn');
   if(b1)b1.textContent=label; if(b2)b2.textContent=label;
   try{localStorage.setItem('gc-dash-theme',isLight?'light':'dark');}catch(e){}
-  if(token&&tsData)drawLine(tsData.labels,tsData.vals);
+  redrawCharts();
 }
 
 document.addEventListener('DOMContentLoaded',function(){
@@ -314,67 +375,175 @@ document.addEventListener('DOMContentLoaded',function(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBanner').style.display='block';});
 function doInstall(){if(deferred){deferred.prompt();deferred=null;}document.getElementById('installBanner').style.display='none';}
 
+/* ---------- Sign in ---------- */
 function signIn(){
-  google.accounts.id.initialize({client_id:CLIENT_ID,callback:()=>{}});
-  const tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:(r)=>{
+  if(!window.google||!google.accounts||!google.accounts.oauth2){alert('Google sign-in is still loading. Try again in a moment.');return;}
+  const tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:GA_SCOPE+' '+GSC_SCOPE,callback:(r)=>{
     if(r.error){alert('Sign in failed: '+r.error);return;}
     token=r.access_token;
+    gscOK=google.accounts.oauth2.hasGrantedAllScopes(r,GSC_SCOPE);
+    document.getElementById('expiredBanner').style.display='none';
     document.getElementById('loginScreen').style.display='none';
     document.getElementById('dashboard').style.display='block';
-    initDates();loadOverview();setInterval(loadRT,30000);
+    initDates();Object.keys(loaded).forEach(k=>delete loaded[k]);loadTab(activeTab);
+    if(rtTimer)clearInterval(rtTimer);
+    rtTimer=setInterval(()=>{if(token&&activeTab==='overview')loadRT().catch(()=>{});},30000);
   }});
   tc.requestAccessToken();
 }
-function signOut(){google.accounts.oauth2.revoke(token,()=>{token=null;document.getElementById('dashboard').style.display='none';document.getElementById('loginScreen').style.display='flex';});}
+function signOut(){
+  if(rtTimer){clearInterval(rtTimer);rtTimer=null;}
+  const t=token;token=null;
+  const done=()=>{document.getElementById('dashboard').style.display='none';document.getElementById('loginScreen').style.display='flex';};
+  if(t)google.accounts.oauth2.revoke(t,done);else done();
+}
+function expired(){
+  if(rtTimer){clearInterval(rtTimer);rtTimer=null;}
+  document.getElementById('expiredBanner').style.display='flex';
+}
 
+/* ---------- Tabs and date range ---------- */
 function switchTab(name,el){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');document.getElementById('tab-'+name).classList.add('active');
-  if(name==='content'&&!contentLoaded){loadContent();contentLoaded=true;}
-  if(name==='audience'&&!audienceLoaded){loadAudience();audienceLoaded=true;}
-  if(name==='subscribers'){loadSubVisits();}
+  activeTab=name;
+  if(!loaded[name])loadTab(name);
+  else if(name==='overview')redrawCharts();
+  else if(name==='search')redrawCharts();
 }
+function loadTab(name){
+  loaded[name]=true;
+  const fns={overview:loadOverview,essays:loadEssays,search:loadSearch,content:loadContent,audience:loadAudience,subscribers:loadSubVisits};
+  (fns[name]||function(){})();
+}
+function reloadAll(){Object.keys(loaded).forEach(k=>delete loaded[k]);loadTab(activeTab);}
 
-function initDates(){const to=new Date(),from=new Date();from.setDate(from.getDate()-7);document.getElementById('dateTo').value=to.toISOString().split('T')[0];document.getElementById('dateFrom').value=from.toISOString().split('T')[0];}
-function setRange(d,btn){document.querySelectorAll('.range-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');days=d;cs=null;ce=null;contentLoaded=false;audienceLoaded=false;loadOverview();}
-function applyCustom(){cs=document.getElementById('dateFrom').value;ce=document.getElementById('dateTo').value;if(!cs||!ce)return;document.querySelectorAll('.range-tab').forEach(b=>b.classList.remove('active'));contentLoaded=false;audienceLoaded=false;loadOverview();}
-function dr(){if(cs&&ce)return{startDate:cs,endDate:ce};const e=new Date(),s=new Date();s.setDate(s.getDate()-days);return{startDate:s.toISOString().split('T')[0],endDate:e.toISOString().split('T')[0]};}
-function drPrev(){const d=dr();const ms=new Date(d.startDate),me=new Date(d.endDate);const diff=Math.round((me-ms)/86400000);const pe=new Date(ms);pe.setDate(pe.getDate()-1);const ps=new Date(pe);ps.setDate(ps.getDate()-diff);return{startDate:ps.toISOString().split('T')[0],endDate:pe.toISOString().split('T')[0]};}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseYmd(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function initDates(){const to=new Date(),from=new Date();from.setDate(from.getDate()-(days-1));document.getElementById('dateTo').value=ymd(to);document.getElementById('dateFrom').value=ymd(from);}
+function setRange(d,btn){document.querySelectorAll('.range-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');days=d;cs=null;ce=null;initDates();reloadAll();}
+function applyCustom(){cs=document.getElementById('dateFrom').value;ce=document.getElementById('dateTo').value;if(!cs||!ce)return;if(cs>ce){const t=cs;cs=ce;ce=t;}document.querySelectorAll('.range-tab').forEach(b=>b.classList.remove('active'));reloadAll();}
+// Last N days including today, in the visitor's local time
+function dr(){if(cs&&ce)return{startDate:cs,endDate:ce};const e=new Date(),s=new Date();s.setDate(s.getDate()-(days-1));return{startDate:ymd(s),endDate:ymd(e)};}
+function drPrev(){const d=dr();const ms=parseYmd(d.startDate),me=parseYmd(d.endDate);const n=Math.round((me-ms)/86400000)+1;const pe=new Date(ms);pe.setDate(pe.getDate()-1);const ps=new Date(pe);ps.setDate(ps.getDate()-(n-1));return{startDate:ymd(ps),endDate:ymd(pe)};}
+function eachDay(d){const out=[];const s=parseYmd(d.startDate),e=parseYmd(d.endDate);for(let x=new Date(s);x<=e;x.setDate(x.getDate()+1))out.push(ymd(x));return out;}
 
-async function ga(body){const r=await fetch('https://analyticsdata.googleapis.com/v1beta/properties/'+PROPERTY_ID+':runReport',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
-async function gaRT(body){const r=await fetch('https://analyticsdata.googleapis.com/v1beta/properties/'+PROPERTY_ID+':runRealtimeReport',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
+/* ---------- API calls ---------- */
+async function call(url,body){
+  if(!token)throw new Error('Not signed in');
+  const r=await fetch(url,{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j={};try{j=await r.json();}catch(e){}
+  if(r.status===401){expired();throw new Error('Sign-in expired. Use "Sign in again" above.');}
+  if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||('Request failed ('+r.status+')'));
+  return j;
+}
+const ga=b=>call('https://analyticsdata.googleapis.com/v1beta/properties/'+PROPERTY_ID+':runReport',b);
+const gaRT=b=>call('https://analyticsdata.googleapis.com/v1beta/properties/'+PROPERTY_ID+':runRealtimeReport',b);
+function gsc(b){
+  if(!gscOK)return Promise.reject(new Error('Google search data needs one more permission. Sign out, sign in again, and tick the Search Console box when Google asks.'));
+  return call('https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(GSC_SITE)+'/searchAnalytics/query',Object.assign({dataState:'all'},b)).catch(e=>{
+    const m=e.message||'';
+    if(/has not been used|is disabled|SERVICE_DISABLED|accessNotConfigured/i.test(m))throw new Error('Google search data is not switched on for this page yet. Open https://console.cloud.google.com/apis/library/searchconsole.googleapis.com?project=12846157879 , click Enable, wait a minute, then reload this page.');
+    if(/sufficient permission|not have permission|forbidden/i.test(m))throw new Error('The Google account you signed in with does not have access to gangeshchawla.com in Search Console. Sign in with the account that owns the property.');
+    throw e;
+  });
+}
+// Run a loader; if it fails, show the reason in the panel instead of spinning forever
+function guard(ids,fn){return Promise.resolve().then(fn).catch(e=>{(Array.isArray(ids)?ids:[ids]).forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="error-msg">'+linkify(e.message)+'</div>';});});}
 
-function N(v){v=parseInt(v)||0;if(v>=1000000)return(v/1000000).toFixed(1)+'M';if(v>=1000)return(v/1000).toFixed(1)+'K';return v.toLocaleString();}
-function D(s){s=parseInt(s)||0;return Math.floor(s/60)+'m '+(s%60)+'s';}
-function P(v){return(parseFloat(v)||0).toFixed(1)+'%';}
-function clean(s){return s.replace(' — Gangesh Chawla','').replace(' - Gangesh Chawla','');}
+/* ---------- Formatting ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function linkify(s){return esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,)]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');}
+function N(v){v=Math.round(parseFloat(v)||0);if(v>=1000000)return(v/1000000).toFixed(1)+'M';if(v>=10000)return(v/1000).toFixed(1)+'K';return v.toLocaleString('en-IN');}
+function D(s){s=Math.round(parseFloat(s)||0);return Math.floor(s/60)+'m '+(s%60)+'s';}
+function P(frac){return((parseFloat(frac)||0)*100).toFixed(1)+'%';}
+function pos(v){v=parseFloat(v);return v?v.toFixed(1):'–';}
+function normPath(p){p=(p||'/').split('?')[0].split('#')[0];if(!/\.[a-z0-9]+$/i.test(p)&&!p.endsWith('/'))p+='/';return p;}
+async function articles(){
+  if(ARTICLES)return ARTICLES;
+  try{const r=await fetch('/articles.json?v='+Date.now(),{cache:'no-store'});ARTICLES=r.ok?await r.json():[];}catch(e){ARTICLES=[];}
+  return ARTICLES;
+}
+function slugOf(a){return a.slug||String(a.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+const FIXED={'/':'Home','/about/':'About','/perspectives/':'All essays','/privacy/':'Privacy','/article/':'Old essay link','/404.html':'Page not found'};
+function pageName(path){
+  path=normPath(path);
+  if(FIXED[path])return FIXED[path];
+  const a=(ARTICLES||[]).find(x=>'/essays/'+slugOf(x)+'/'===path);
+  return a?a.title:path;
+}
 
 function tbl(id,rows,lFn,vFn,fFn,barClass){
-  const max=rows.length?vFn(rows[0]):1;
+  const max=rows.length?Math.max(...rows.map(vFn)):1;
   document.getElementById(id).innerHTML=rows.length
-    ?'<table class="data-table">'+rows.map((r,i)=>{const l=lFn(r),v=vFn(r),p=Math.round(v/max*100);return'<tr><td><span class="rank">'+(i+1)+'</span>'+l+'<div class="bar-bg"><div class="bar-fill '+(barClass||'')+'" style="width:'+p+'%"></div></div></td><td>'+fFn(v)+'</td></tr>';}).join('')+'</table>'
-    :'<div class="error-msg">No data for this period</div>';
+    ?'<table class="data-table">'+rows.map((r,i)=>{const l=lFn(r),v=vFn(r),p=max?Math.round(v/max*100):0;return'<tr><td><span class="rank">'+(i+1)+'</span>'+esc(l)+'<div class="bar-bg"><div class="bar-fill '+(barClass||'')+'" style="width:'+p+'%"></div></div></td><td>'+fFn(v)+'</td></tr>';}).join('')+'</table>'
+    :'<div class="error-msg" style="color:var(--muted)">No data for this period</div>';
+}
+function mtable(id,head,rows,empty){
+  document.getElementById(id).innerHTML=rows.length
+    ?'<table class="mtable"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i>0&&i<3?' class="hl"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+    :'<div class="error-msg" style="color:var(--muted)">'+(empty||'No data for this period')+'</div>';
+}
+function delta(el,cur,prev,lowerIsBetter,suffix){
+  if(!(prev>0)){el.textContent='No earlier data to compare';el.className='sc-delta';return;}
+  const pct=(cur-prev)/prev*100;const good=lowerIsBetter?pct<=0:pct>=0;
+  el.textContent=(pct>=0?'↑ ':'↓ ')+Math.abs(pct).toFixed(1)+'% '+(suffix||'vs previous period');
+  el.className='sc-delta '+(Math.abs(pct)<0.05?'':(good?'up':'down'));
 }
 
+/* ---------- Charts ---------- */
 function getChartColors(){
   var isLight=document.documentElement.classList.contains('light');
-  return{grid:isLight?'#E1E7F0':'#24344F',label:isLight?'#4B566A':'#A9B6CA',line:isLight?'#2457D6':'#8FB0FF',fill0:isLight?'rgba(36,87,214,0.14)':'rgba(143,176,255,0.18)',fill1:'rgba(36,87,214,0)'};
+  return{grid:isLight?'#E1E7F0':'#24344F',label:isLight?'#4B566A':'#A9B6CA',line:isLight?'#2457D6':'#8FB0FF',line2:isLight?'#5B4A8A':'#B7A6F0',fill0:isLight?'rgba(36,87,214,0.14)':'rgba(143,176,255,0.18)',fill1:'rgba(36,87,214,0)'};
 }
-
+// series: [{vals, color, fill}] all sharing one y-axis scale per series group
+function drawChart(canvasId,labels,series){
+  const cv=document.getElementById(canvasId);if(!cv)return;
+  const wp=cv.parentElement;if(!wp.offsetWidth)return;
+  const dpr=window.devicePixelRatio||1;cv.width=wp.offsetWidth*dpr;cv.height=wp.offsetHeight*dpr;cv.style.width=wp.offsetWidth+'px';cv.style.height=wp.offsetHeight+'px';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const Wc=wp.offsetWidth,Hc=wp.offsetHeight;ctx.clearRect(0,0,Wc,Hc);
+  if(!labels.length)return;
+  const colors=getChartColors();
+  const all=series.flatMap(s=>s.vals);const mx=Math.max(1,...all);
+  const pd={t:16,r:16,b:32,l:44},W=Wc-pd.l-pd.r,H=Hc-pd.t-pd.b;
+  const X=i=>labels.length===1?pd.l+W/2:pd.l+(i/(labels.length-1))*W, Y=v=>pd.t+H*(1-v/mx);
+  ctx.font='11px ui-monospace,Menlo,monospace';ctx.fillStyle=colors.label;
+  [0,.25,.5,.75,1].forEach(f=>{const y=pd.t+H*(1-f);ctx.beginPath();ctx.strokeStyle=colors.grid;ctx.lineWidth=1;ctx.moveTo(pd.l,y);ctx.lineTo(pd.l+W,y);ctx.stroke();ctx.fillStyle=colors.label;ctx.fillText(String(Math.round(mx*f)),4,y+4);});
+  const st=Math.max(1,Math.ceil(labels.length/7));
+  labels.forEach((l,i)=>{if(i%st!==0)return;ctx.fillStyle=colors.label;ctx.fillText(l,Math.min(Math.max(X(i)-14,pd.l-10),Wc-40),Hc-8);});
+  series.forEach((s,si)=>{
+    const col=s.color||(si?colors.line2:colors.line);
+    if(s.fill!==false&&si===0){const gr=ctx.createLinearGradient(0,pd.t,0,pd.t+H);gr.addColorStop(0,colors.fill0);gr.addColorStop(1,colors.fill1);
+      ctx.beginPath();s.vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.lineTo(X(s.vals.length-1),pd.t+H);ctx.lineTo(X(0),pd.t+H);ctx.closePath();ctx.fillStyle=gr;ctx.fill();}
+    ctx.beginPath();s.vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+    s.vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),labels.length>40?1.5:3,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();});
+  });
+}
+function redrawCharts(){
+  if(tsData)drawChart('lineChart',tsData.labels,[{vals:tsData.vals}]);
+  if(gscData){const c=getChartColors();drawChart('gscChart',gscData.labels,[{vals:gscData.impr,color:c.line2,fill:false},{vals:gscData.clicks,color:c.line,fill:false}]);}
+}
 function donut(cid,lid,labels,vals,colors){
   var isLight=document.documentElement.classList.contains('light');
   var centerFill=isLight?'#FFFFFF':'#16263F';
   const c=document.getElementById(cid),ctx=c.getContext('2d');
-  const total=vals.reduce((s,v)=>s+v,0)||1;
-  let a=-Math.PI/2;ctx.clearRect(0,0,110,110);
+  const total=vals.reduce((s,v)=>s+v,0);
+  ctx.clearRect(0,0,110,110);
+  if(!total){document.getElementById(lid).innerHTML='<div style="font-size:12px;color:var(--muted)">No data for this period</div>';return;}
+  let a=-Math.PI/2;
   vals.forEach((v,i)=>{const sl=(v/total)*Math.PI*2;ctx.beginPath();ctx.moveTo(55,55);ctx.arc(55,55,44,a,a+sl);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();a+=sl;});
   ctx.beginPath();ctx.arc(55,55,27,0,Math.PI*2);ctx.fillStyle=centerFill;ctx.fill();
-  document.getElementById(lid).innerHTML=labels.map((l,i)=>'<div class="legend-item"><div class="legend-dot" style="background:'+colors[i%colors.length]+'"></div><span>'+l+'</span><span class="legend-pct">'+Math.round(vals[i]/total*100)+'%</span></div>').join('');
+  document.getElementById(lid).innerHTML=labels.map((l,i)=>'<div class="legend-item"><div class="legend-dot" style="background:'+colors[i%colors.length]+'"></div><span>'+esc(l)+'</span><span class="legend-pct">'+Math.round(vals[i]/total*100)+'%</span></div>').join('');
 }
+function lbl(dateStr){const d=parseYmd(dateStr);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];}
 
-async function loadOverview(){loadScores();loadTS();loadRT();loadSources();loadRefs();}
-
+/* ---------- Overview ---------- */
+function loadOverview(){
+  guard(['d0'],loadScores);guard('chartLabel',loadTS);guard('rtPages',loadRT);
+  guard('topSources',loadSources);guard('topRefs',loadRefs);
+}
 async function loadScores(){
   const metrics=[{name:'totalUsers'},{name:'sessions'},{name:'screenPageViews'},{name:'averageSessionDuration'},{name:'bounceRate'},{name:'newUsers'}];
   const [c,p]=await Promise.all([ga({dateRanges:[dr()],metrics}),ga({dateRanges:[drPrev()],metrics})]);
@@ -384,155 +553,199 @@ async function loadScores(){
   const fmts=[N,N,N,D,P,N];
   ids.forEach((id,i)=>{
     document.getElementById(id).textContent=fmts[i](v[i].value);
-    const cv=parseFloat(v[i].value)||0,prev=parseFloat(pv[i].value)||0;
-    const pct=prev>0?((cv-prev)/prev*100).toFixed(1):null;
-    const el=document.getElementById('d'+i);
-    if(pct!==null){el.textContent=(pct>0?'↑':'↓')+' '+Math.abs(pct)+'% vs prev period';el.className='sc-delta '+(pct>=0?'up':'down');}
-    else{el.textContent='No prior data';}
+    delta(document.getElementById('d'+i),parseFloat(v[i].value)||0,parseFloat(pv[i].value)||0,i===4);
+  });
+}
+async function loadTS(){
+  const d=dr();
+  const data=await ga({dateRanges:[d],dimensions:[{name:'date'}],metrics:[{name:'totalUsers'}],orderBys:[{dimension:{dimensionName:'date'}}],keepEmptyRows:true});
+  const m={};(data.rows||[]).forEach(r=>{const x=r.dimensionValues[0].value;m[x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6,8)]=parseInt(r.metricValues[0].value)||0;});
+  const dates=eachDay(d);
+  document.getElementById('chartLabel').textContent=lbl(d.startDate)+' to '+lbl(d.endDate);
+  tsData={labels:dates.map(lbl),vals:dates.map(x=>m[x]||0)};redrawCharts();
+}
+async function loadRT(){
+  await articles();
+  const data=await gaRT({metrics:[{name:'activeUsers'}],dimensions:[{name:'unifiedScreenName'}]});
+  const rows=data.rows||[];
+  const total=rows.reduce((s,r)=>s+parseInt(r.metricValues[0].value),0);
+  document.getElementById('rtCount').textContent=total;
+  document.getElementById('rtPages').innerHTML=rows.length
+    ?rows.slice(0,5).map(r=>'<div class="rt-page"><span class="rt-page-name">'+esc(cleanTitle(r.dimensionValues[0].value)||'Home')+'</span><span class="rt-page-count">'+r.metricValues[0].value+'</span></div>').join('')
+    :'<div style="font-size:12px;color:var(--muted);margin-top:8px;">No active visitors right now</div>';
+}
+function cleanTitle(s){return String(s||'').replace(/\s*[|—-]\s*Gangesh Chawla.*$/,'').replace(/^Gangesh Chawla\s*[|—-]\s*.*$/,'Home');}
+async function loadSources(){
+  const data=await ga({dateRanges:[dr()],dimensions:[{name:'sessionDefaultChannelGroup'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:7});
+  tbl('topSources',merge(data.rows,x=>x||'Direct'),r=>r[0],r=>r[1],N,'');
+}
+async function loadRefs(){
+  const data=await ga({dateRanges:[dr()],dimensions:[{name:'sessionSource'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:15});
+  const rows=merge((data.rows||[]).filter(r=>!['(direct)','(not set)','google','bing','yahoo','duckduckgo','gangeshchawla.com'].includes(r.dimensionValues[0].value)),srcName).slice(0,7);
+  tbl('topRefs',rows,r=>r[0],r=>r[1],N,'bar-blue');
+}
+// Combine rows that show under the same name (e.g. linkedin.com and lnkd.in) and sort biggest first
+function merge(rows,nameFn){const m={};(rows||[]).forEach(r=>{const k=nameFn(r.dimensionValues[0].value);m[k]=(m[k]||0)+(parseFloat(r.metricValues[0].value)||0);});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+function srcName(s){
+  s=String(s||'');const m={'(direct)':'Direct','google':'Google','bing':'Bing','linkedin.com':'LinkedIn','lnkd.in':'LinkedIn','com.linkedin.android':'LinkedIn app','t.co':'X (Twitter)','l.facebook.com':'Facebook','m.facebook.com':'Facebook','l.instagram.com':'Instagram','com.google.android.gm':'Gmail app','mail.google.com':'Gmail','us2.campaign-archive.com':'Newsletter','mailchimp':'Newsletter','web.whatsapp.com':'WhatsApp','(not set)':'Unknown'};
+  return m[s]||s;
+}
+
+/* ---------- Essays ---------- */
+async function loadEssays(){
+  return guard('essayTable',async()=>{
+    const arts=(await articles()).filter(a=>a.id!=='preview_temp');
+    if(!arts.length){mtable('essayTable',[],[], 'No essays published yet');return;}
+    const filt={filter:{fieldName:'pagePath',stringFilter:{matchType:'BEGINS_WITH',value:'/essays/'}}};
+    const [m,src,g]=await Promise.all([
+      ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'screenPageViews'},{name:'activeUsers'},{name:'userEngagementDuration'},{name:'scrolledUsers'}],dimensionFilter:filt,limit:250}),
+      ga({dateRanges:[dr()],dimensions:[{name:'pagePath'},{name:'sessionSource'}],metrics:[{name:'screenPageViews'}],dimensionFilter:filt,orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:500}),
+      gsc({startDate:dr().startDate,endDate:dr().endDate,dimensions:['page'],dimensionFilterGroups:[{filters:[{dimension:'page',operator:'contains',expression:'/essays/'}]}],rowLimit:500}).catch(e=>({error:e.message}))
+    ]);
+    const stats={};const add=(p)=>stats[p]||(stats[p]={views:0,users:0,eng:0,scroll:0,src:{},gc:0,gi:0,gp:0});
+    (m.rows||[]).forEach(r=>{const s=add(normPath(r.dimensionValues[0].value)),v=r.metricValues.map(x=>parseFloat(x.value)||0);s.views+=v[0];s.users+=v[1];s.eng+=v[2];s.scroll+=v[3];});
+    (src.rows||[]).forEach(r=>{const s=add(normPath(r.dimensionValues[0].value)),k=srcName(r.dimensionValues[1].value);s.src[k]=(s.src[k]||0)+(parseFloat(r.metricValues[0].value)||0);});
+    (g.rows||[]).forEach(r=>{const s=add(normPath(String(r.keys[0]).replace(/^https?:\/\/[^/]+/,'')));s.gc+=r.clicks;s.gi+=r.impressions;s.gp=r.position;});
+    const rows=arts.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(a=>{
+      const path='/essays/'+slugOf(a)+'/',s=stats[path]||add(path);
+      const top=Object.entries(s.src).sort((x,y)=>y[1]-x[1])[0];
+      const readT=s.users?D(s.eng/s.users):'–';
+      const endPct=s.users?Math.min(100,Math.round(s.scroll/s.users*100))+'%':'–';
+      const pub=new Date(a.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+      return['<a href="'+path+'" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:none">'+esc(a.title)+'</a><span class="sub">'+esc(pub)+(a.readTime?' · '+esc(a.readTime)+' min read':'')+'</span>',
+        N(s.views),N(s.users),readT,endPct,top?esc(top[0]):'–',
+        g.error?'–':N(s.gc),g.error?'–':N(s.gi),g.error||!s.gi?'–':pos(s.gp)];
+    });
+    mtable('essayTable',['Essay','Views','Readers','Reading time','Read to the end','Top source','Google clicks','Shown in Google','Google position'],rows);
+    if(g.error)document.getElementById('essayTable').insertAdjacentHTML('beforeend','<p class="note" style="color:var(--orange)">Google columns unavailable: '+linkify(g.error)+'</p>');
   });
 }
 
-async function loadTS(){
-  const d=dr();
-  const data=await ga({dateRanges:[d],dimensions:[{name:'date'}],metrics:[{name:'totalUsers'}],orderBys:[{dimension:{dimensionName:'date'}}]});
-  const labels=[],vals=[];
-  (data.rows||[]).forEach(r=>{const dt=r.dimensionValues[0].value;labels.push(dt.slice(4,6)+'/'+dt.slice(6,8));vals.push(parseInt(r.metricValues[0].value));});
-  document.getElementById('chartLabel').textContent=d.startDate+' to '+d.endDate;
-  tsData={labels,vals};drawLine(labels,vals);
+/* ---------- Google search ---------- */
+async function loadSearch(){
+  const d=dr(),p=drPrev();
+  return loadSearchInner(d,p).catch(e=>{
+    document.getElementById('gscMsg').innerHTML='<div class="error-msg">'+linkify(e.message)+'</div>';
+    ['gscQueries','gscPages'].forEach(id=>document.getElementById(id).innerHTML='<div class="error-msg" style="color:var(--muted)">Shown once Google search data is available (see the note above).</div>');
+  });
+}
+async function loadSearchInner(d,p){
+  {
+    const [tot,prev,ts]=await Promise.all([gsc({startDate:d.startDate,endDate:d.endDate}),gsc({startDate:p.startDate,endDate:p.endDate}),gsc({startDate:d.startDate,endDate:d.endDate,dimensions:['date']})]);
+    const t=(tot.rows||[])[0]||{clicks:0,impressions:0,ctr:0,position:0},q=(prev.rows||[])[0]||{clicks:0,impressions:0,ctr:0,position:0};
+    document.getElementById('gClicks').textContent=N(t.clicks);
+    document.getElementById('gImpr').textContent=N(t.impressions);
+    document.getElementById('gCtr').textContent=t.impressions?P(t.ctr):'–';
+    document.getElementById('gPos').textContent=t.impressions?pos(t.position):'–';
+    delta(document.getElementById('gd0'),t.clicks,q.clicks);delta(document.getElementById('gd1'),t.impressions,q.impressions);
+    delta(document.getElementById('gd2'),t.ctr,q.ctr);
+    const pe=document.getElementById('gd3');
+    if(t.impressions&&q.impressions){const ch=q.position-t.position;pe.textContent=Math.abs(ch)<0.05?'No change':(ch>0?'↑ up ':'↓ down ')+Math.abs(ch).toFixed(1)+' places';pe.className='sc-delta '+(Math.abs(ch)<0.05?'':(ch>0?'up':'down'));}
+    else{pe.textContent='Lower is better; 1 is the top';pe.className='sc-delta';}
+    const mC={},mI={};(ts.rows||[]).forEach(r=>{mC[r.keys[0]]=r.clicks;mI[r.keys[0]]=r.impressions;});
+    const dates=eachDay(d);gscData={labels:dates.map(lbl),clicks:dates.map(x=>mC[x]||0),impr:dates.map(x=>mI[x]||0)};redrawCharts();
+    document.getElementById('gscMsg').innerHTML=t.impressions?'':'<p class="note">No Google search data for these dates yet. New sites take a few weeks to start appearing; check back after Google has indexed your pages.</p>';
+    const [qs,ps]=await Promise.all([gsc({startDate:d.startDate,endDate:d.endDate,dimensions:['query'],rowLimit:25}),gsc({startDate:d.startDate,endDate:d.endDate,dimensions:['page'],rowLimit:25})]);
+    await articles();
+    const sortI=(a,b)=>b.impressions-a.impressions||b.clicks-a.clicks;
+    mtable('gscQueries',['Search','Clicks','Shown','Click rate','Position'],(qs.rows||[]).sort(sortI).map(r=>[esc(r.keys[0]),N(r.clicks),N(r.impressions),P(r.ctr),pos(r.position)]),'No searches yet for these dates. Google hides very rare searches for privacy, so early on this list can stay empty even when you are getting impressions.');
+    mtable('gscPages',['Page','Clicks','Shown','Click rate','Position'],(ps.rows||[]).sort(sortI).map(r=>{const path=String(r.keys[0]).replace(/^https?:\/\/[^/]+/,'');return[esc(pageName(path))+'<span class="sub">'+esc(normPath(path))+'</span>',N(r.clicks),N(r.impressions),P(r.ctr),pos(r.position)];}),'None of your pages has appeared in Google for these dates yet.');
+  }
 }
 
-function drawLine(labels,vals){
-  const cv=document.getElementById('lineChart');
-  const wp=cv.parentElement;cv.width=wp.offsetWidth;cv.height=wp.offsetHeight;
-  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
-  if(!vals.length)return;
-  const colors=getChartColors();
-  const pd={t:16,r:16,b:32,l:44},W=cv.width-pd.l-pd.r,H=cv.height-pd.t-pd.b,mx=Math.max(...vals)||1;
-  ctx.font='11px DM Mono,monospace';ctx.fillStyle=colors.label;
-  [0,.25,.5,.75,1].forEach(f=>{const y=pd.t+H*(1-f);ctx.beginPath();ctx.strokeStyle=colors.grid;ctx.lineWidth=1;ctx.moveTo(pd.l,y);ctx.lineTo(pd.l+W,y);ctx.stroke();ctx.fillText(Math.round(mx*f),4,y+4);});
-  const st=Math.max(1,Math.floor(labels.length/7));
-  labels.forEach((l,i)=>{if(i%st!==0)return;const x=pd.l+(i/(labels.length-1))*W;ctx.fillText(l,x-12,cv.height-8);});
-  const gr=ctx.createLinearGradient(0,pd.t,0,pd.t+H);
-  gr.addColorStop(0,colors.fill0);gr.addColorStop(1,colors.fill1);
-  ctx.beginPath();
-  vals.forEach((v,i)=>{const x=pd.l+(i/(vals.length-1))*W,y=pd.t+H*(1-v/mx);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
-  ctx.lineTo(pd.l+W,pd.t+H);ctx.lineTo(pd.l,pd.t+H);ctx.closePath();ctx.fillStyle=gr;ctx.fill();
-  ctx.beginPath();
-  vals.forEach((v,i)=>{const x=pd.l+(i/(vals.length-1))*W,y=pd.t+H*(1-v/mx);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
-  ctx.strokeStyle=colors.line;ctx.lineWidth=2;ctx.stroke();
-  vals.forEach((v,i)=>{const x=pd.l+(i/(vals.length-1))*W,y=pd.t+H*(1-v/mx);ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=colors.line;ctx.fill();});
-}
-
-async function loadRT(){
-  const data=await gaRT({metrics:[{name:'activeUsers'}],dimensions:[{name:'unifiedScreenName'}]});
-  const total=(data.rows||[]).reduce((s,r)=>s+parseInt(r.metricValues[0].value),0);
-  document.getElementById('rtCount').textContent=total;
-  const pages=(data.rows||[]).slice(0,5);
-  document.getElementById('rtPages').innerHTML=pages.length
-    ?pages.map(r=>'<div class="rt-page"><span class="rt-page-name">'+(r.dimensionValues[0].value||'/')+'</span><span class="rt-page-count">'+r.metricValues[0].value+'</span></div>').join('')
-    :'<div style="font-size:12px;color:var(--muted);margin-top:8px;">No active visitors right now</div>';
-}
-
-async function loadSources(){
-  const data=await ga({dateRanges:[dr()],dimensions:[{name:'sessionDefaultChannelGrouping'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:7});
-  tbl('topSources',data.rows||[],r=>r.dimensionValues[0].value||'Direct',r=>parseInt(r.metricValues[0].value),N,'');
-}
-
-async function loadRefs(){
-  const data=await ga({dateRanges:[dr()],dimensions:[{name:'sessionSource'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:10});
-  const rows=(data.rows||[]).filter(r=>!['(direct)','(not set)','google','bing','yahoo'].includes(r.dimensionValues[0].value)).slice(0,7);
-  tbl('topRefs',rows,r=>r.dimensionValues[0].value,r=>parseInt(r.metricValues[0].value),N,'bar-blue');
-}
-
+/* ---------- Pages ---------- */
 async function loadContent(){
-  const [p,t,h]=await Promise.all([
-    ga({dateRanges:[dr()],dimensions:[{name:'pageTitle'}],metrics:[{name:'screenPageViews'}],orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:8}),
-    ga({dateRanges:[dr()],dimensions:[{name:'pageTitle'}],metrics:[{name:'averageSessionDuration'}],orderBys:[{metric:{metricName:'averageSessionDuration'},desc:true}],limit:8}),
-    ga({dateRanges:[dr()],dimensions:[{name:'dayOfWeek'},{name:'hour'}],metrics:[{name:'sessions'}]})
-  ]);
-  tbl('topPages',p.rows||[],r=>clean(r.dimensionValues[0].value),r=>parseInt(r.metricValues[0].value),N,'');
-  tbl('timePage',t.rows||[],r=>clean(r.dimensionValues[0].value),r=>parseFloat(r.metricValues[0].value),D,'bar-green');
-  buildHeatmap(h.rows||[]);
-  buildJourney();
+  await articles();
+  guard(['topPages','timePage'],async()=>{
+    const p=await ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'screenPageViews'},{name:'activeUsers'},{name:'userEngagementDuration'}],orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:50});
+    const agg={};(p.rows||[]).forEach(r=>{const k=normPath(r.dimensionValues[0].value),v=r.metricValues.map(x=>parseFloat(x.value)||0);const a=agg[k]||(agg[k]={path:k,views:0,users:0,eng:0});a.views+=v[0];a.users+=v[1];a.eng+=v[2];});
+    const list=Object.values(agg).filter(a=>!a.path.startsWith('/admin')&&!a.path.startsWith('/dashboard'));
+    tbl('topPages',list.slice().sort((a,b)=>b.views-a.views).slice(0,8),a=>pageName(a.path),a=>a.views,N,'');
+    tbl('timePage',list.filter(a=>a.users>0).map(a=>Object.assign({t:a.eng/a.users},a)).sort((a,b)=>b.t-a.t).slice(0,8),a=>pageName(a.path),a=>a.t,D,'bar-green');
+  });
+  guard('heatmap',async()=>{const h=await ga({dateRanges:[dr()],dimensions:[{name:'dayOfWeek'},{name:'hour'}],metrics:[{name:'sessions'}],limit:200});buildHeatmap(h.rows||[]);});
+  guard('journeyWrap',buildJourney);
 }
-
 function buildHeatmap(rows){
   const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const grid={};
   days.forEach(d=>{grid[d]={};for(let h=0;h<24;h++)grid[d][h]=0;});
   let mx=0;
-  rows.forEach(r=>{const d=days[parseInt(r.dimensionValues[0].value)],h=parseInt(r.dimensionValues[1].value),v=parseInt(r.metricValues[0].value);grid[d][h]=v;if(v>mx)mx=v;});
+  rows.forEach(r=>{const d=days[parseInt(r.dimensionValues[0].value)],h=parseInt(r.dimensionValues[1].value),v=parseInt(r.metricValues[0].value);if(!d)return;grid[d][h]=v;if(v>mx)mx=v;});
   let html='<div class="hm-label"></div>';
   for(let h=0;h<24;h++)html+='<div class="hm-hour">'+(h<10?'0':'')+h+'</div>';
   days.forEach(d=>{
     html+='<div class="hm-label">'+d+'</div>';
-    for(let h=0;h<24;h++){const v=grid[d][h],a=mx>0?0.05+(v/mx)*0.88:0.05;html+='<div class="hm-cell" title="'+d+' '+h+':00 — '+v+' sessions" style="background:rgba(36,87,214,'+a.toFixed(2)+')"></div>';}
+    for(let h=0;h<24;h++){const v=grid[d][h],a=mx>0?0.05+(v/mx)*0.88:0.05;html+='<div class="hm-cell" title="'+d+' '+h+':00, '+v+' sessions" style="background:rgba(36,87,214,'+a.toFixed(2)+')"></div>';}
   });
   document.getElementById('heatmap').innerHTML=html;
 }
-
-function buildJourney(){
-  ga({dateRanges:[dr()],dimensions:[{name:'pageTitle'}],metrics:[{name:'entrances'},{name:'screenPageViews'},{name:'exits'}],orderBys:[{metric:{metricName:'entrances'},desc:true}],limit:5}).then(function(d){
-    const r=d.rows||[];
-    if(!r.length){document.getElementById('journeyWrap').innerHTML='<div class="error-msg">Not enough data yet</div>';return;}
-    const steps=['Entry pages','Most viewed','Exit pages'];
-    let html='';
-    steps.forEach(function(step,si){
-      if(si>0)html+='<div class="journey-arrow">&#8594;</div>';
-      const sorted=[...r].sort(function(a,b){return parseInt(b.metricValues[si].value)-parseInt(a.metricValues[si].value);}).slice(0,4);
-      const tot=sorted.reduce(function(s,x){return s+parseInt(x.metricValues[si].value);},0)||1;
-      html+='<div class="journey-step"><div class="journey-step-title">'+step+'</div>';
-      sorted.forEach(function(x){const nm=clean(x.dimensionValues[0].value),v=parseInt(x.metricValues[si].value),p=Math.round(v/tot*100);html+='<div class="journey-page"><span class="journey-page-name">'+nm+'</span><span class="journey-page-pct">'+p+'%</span></div>';});
-      html+='</div>';
-    });
-    document.getElementById('journeyWrap').innerHTML=html;
-  });
-}
-
-async function loadAudience(){
-  const [dev,nvr,ctr,brw]=await Promise.all([
-    ga({dateRanges:[dr()],dimensions:[{name:'deviceCategory'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}]}),
-    ga({dateRanges:[dr()],dimensions:[{name:'newVsReturning'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}]}),
-    ga({dateRanges:[dr()],dimensions:[{name:'country'}],metrics:[{name:'totalUsers'}],orderBys:[{metric:{metricName:'totalUsers'},desc:true}],limit:7}),
-    ga({dateRanges:[dr()],dimensions:[{name:'browser'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:6})
+async function buildJourney(){
+  const [land,src]=await Promise.all([
+    ga({dateRanges:[dr()],dimensions:[{name:'landingPage'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:20}),
+    ga({dateRanges:[dr()],dimensions:[{name:'sessionDefaultChannelGroup'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:5})
   ]);
-  const dr1=dev.rows||[];donut('dc1','dl1',dr1.map(r=>r.dimensionValues[0].value),dr1.map(r=>parseInt(r.metricValues[0].value)),['#2457D6','#2E9E6B','#8FB0FF']);
-  const dr2=nvr.rows||[];donut('dc2','dl2',dr2.map(r=>r.dimensionValues[0].value),dr2.map(r=>parseInt(r.metricValues[0].value)),['#5B4A8A','#E8845C']);
-  tbl('countries',ctr.rows||[],r=>r.dimensionValues[0].value,r=>parseInt(r.metricValues[0].value),N,'');
-  tbl('browsers',brw.rows||[],r=>r.dimensionValues[0].value,r=>parseInt(r.metricValues[0].value),N,'bar-blue');
+  const views=await ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'screenPageViews'}],orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:20});
+  const agg=(rows,f)=>{const m={};(rows||[]).forEach(r=>{const k=f(r.dimensionValues[0].value);if(k===null)return;m[k]=(m[k]||0)+(parseFloat(r.metricValues[0].value)||0);});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4);};
+  const skip=p=>{p=normPath(p);return(p.startsWith('/admin')||p.startsWith('/dashboard')||p==='(not set)/')?null:pageName(p);};
+  const steps=[['Where they come from',agg(src.rows,x=>x||'Direct')],['Page they land on',agg(land.rows,skip)],['What they read',agg(views.rows,skip)]];
+  if(!steps.some(s=>s[1].length)){document.getElementById('journeyWrap').innerHTML='<div class="error-msg" style="color:var(--muted)">Not enough data yet</div>';return;}
+  document.getElementById('journeyWrap').innerHTML=steps.map((s,si)=>{
+    const tot=s[1].reduce((a,x)=>a+x[1],0)||1;
+    return(si?'<div class="journey-arrow">&#8594;</div>':'')+'<div class="journey-step"><div class="journey-step-title">'+s[0]+'</div>'+
+      (s[1].length?s[1].map(x=>'<div class="journey-page"><span class="journey-page-name" title="'+esc(x[0])+'">'+esc(x[0])+'</span><span class="journey-page-pct">'+Math.round(x[1]/tot*100)+'%</span></div>').join(''):'<div style="font-size:12px;color:var(--muted);text-align:center">No data</div>')+'</div>';
+  }).join('');
 }
 
+/* ---------- Audience ---------- */
+async function loadAudience(){
+  guard('dl1',async()=>{const dev=await ga({dateRanges:[dr()],dimensions:[{name:'deviceCategory'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}]});const r=dev.rows||[];donut('dc1','dl1',r.map(x=>x.dimensionValues[0].value.replace(/^./,c=>c.toUpperCase())),r.map(x=>parseInt(x.metricValues[0].value)),['#2457D6','#2E9E6B','#8FB0FF']);});
+  guard('dl2',async()=>{const nvr=await ga({dateRanges:[dr()],dimensions:[{name:'newVsReturning'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}]});const r=(nvr.rows||[]).filter(x=>x.dimensionValues[0].value!=='(not set)'&&x.dimensionValues[0].value!=='');donut('dc2','dl2',r.map(x=>x.dimensionValues[0].value.replace(/^./,c=>c.toUpperCase())),r.map(x=>parseInt(x.metricValues[0].value)),['#5B4A8A','#E8845C']);});
+  guard('countries',async()=>{const ctr=await ga({dateRanges:[dr()],dimensions:[{name:'country'}],metrics:[{name:'totalUsers'}],orderBys:[{metric:{metricName:'totalUsers'},desc:true}],limit:7});tbl('countries',ctr.rows||[],r=>r.dimensionValues[0].value,r=>parseInt(r.metricValues[0].value),N,'');});
+  guard('browsers',async()=>{const brw=await ga({dateRanges:[dr()],dimensions:[{name:'browser'}],metrics:[{name:'sessions'}],orderBys:[{metric:{metricName:'sessions'},desc:true}],limit:6});tbl('browsers',brw.rows||[],r=>r.dimensionValues[0].value,r=>parseInt(r.metricValues[0].value),N,'bar-blue');});
+}
+
+/* ---------- Subscribers ---------- */
 async function loadSubVisits(){
-  const data=await ga({dateRanges:[dr()],dimensions:[{name:'pageTitle'}],metrics:[{name:'screenPageViews'}],orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:10});
-  const rows=(data.rows||[]).filter(r=>r.dimensionValues[0].value.toLowerCase().includes('perspect'));
-  tbl('subVisits',rows,r=>clean(r.dimensionValues[0].value),r=>parseInt(r.metricValues[0].value),N,'');
+  await articles();
+  guard('subVisits',async()=>{
+    const data=await ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'eventCount'}],dimensionFilter:{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'subscribe'}}},orderBys:[{metric:{metricName:'eventCount'},desc:true}],limit:20});
+    const m={};(data.rows||[]).forEach(r=>{const k=pageName(r.dimensionValues[0].value);m[k]=(m[k]||0)+(parseInt(r.metricValues[0].value)||0);});
+    const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]);const total=rows.reduce((s,x)=>s+x[1],0);
+    document.getElementById('subTotal').textContent=total?total+' in this period':'';
+    tbl('subVisits',rows,r=>'Signed up on: '+r[0],r=>r[1],N,'bar-green');
+    if(!rows.length)document.getElementById('subVisits').innerHTML='<div class="error-msg" style="color:var(--muted)">No sign-ups in this period</div>';
+  });
 }
 
 async function sendReport(){
   const email=document.getElementById('repEmail').value.trim();
   if(!email){alert('Enter your email');return;}
   const d=dr();
-  const data=await ga({dateRanges:[d],metrics:[{name:'totalUsers'},{name:'sessions'},{name:'screenPageViews'},{name:'averageSessionDuration'},{name:'bounceRate'}]});
-  const v=data.rows?data.rows[0].metricValues:[{value:'0'},{value:'0'},{value:'0'},{value:'0'},{value:'0'}];
-  const params={action:'weeklyReport',email,period:d.startDate+' to '+d.endDate,users:N(v[0].value),sessions:N(v[1].value),pageviews:N(v[2].value),duration:D(v[3].value),bounce:P(v[4].value)};
-  const url=APPS_SCRIPT+'?'+Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
-  await fetch(url,{mode:'no-cors'});
-  document.getElementById('repStatus').style.display='block';
-  setTimeout(()=>document.getElementById('repStatus').style.display='none',4000);
+  try{
+    const data=await ga({dateRanges:[d],metrics:[{name:'totalUsers'},{name:'sessions'},{name:'screenPageViews'},{name:'averageSessionDuration'},{name:'bounceRate'}]});
+    const v=data.rows?data.rows[0].metricValues:[{value:'0'},{value:'0'},{value:'0'},{value:'0'},{value:'0'}];
+    const params={action:'weeklyReport',email,period:d.startDate+' to '+d.endDate,users:N(v[0].value),sessions:N(v[1].value),pageviews:N(v[2].value),duration:D(v[3].value),bounce:P(v[4].value)};
+    const url=APPS_SCRIPT+'?'+Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
+    await fetch(url,{mode:'no-cors'});
+    const st=document.getElementById('repStatus');st.style.color='var(--green)';st.textContent='Report sent to your inbox.';st.style.display='block';
+  }catch(e){const st=document.getElementById('repStatus');st.style.color='var(--red)';st.textContent='Could not send: '+e.message;st.style.display='block';}
+  setTimeout(()=>document.getElementById('repStatus').style.display='none',5000);
 }
 
 function exportCSV(){
-  ga({dateRanges:[dr()],dimensions:[{name:'date'}],metrics:[{name:'totalUsers'},{name:'sessions'},{name:'screenPageViews'}],orderBys:[{dimension:{dimensionName:'date'}}]}).then(data=>{
+  const d=dr();
+  ga({dateRanges:[d],dimensions:[{name:'date'}],metrics:[{name:'totalUsers'},{name:'sessions'},{name:'screenPageViews'}],orderBys:[{dimension:{dimensionName:'date'}}]}).then(data=>{
     let csv='Date,Users,Sessions,PageViews\n';
-    (data.rows||[]).forEach(r=>{const d=r.dimensionValues[0].value;csv+=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)+','+r.metricValues.map(m=>m.value).join(',')+'\n';});
-    const a=document.createElement('a');const d=dr();
+    (data.rows||[]).forEach(r=>{const x=r.dimensionValues[0].value;csv+=x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6,8)+','+r.metricValues.map(m=>m.value).join(',')+'\n';});
+    const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
     a.download='analytics-'+d.startDate+'-to-'+d.endDate+'.csv';
     a.click();
-  });
+  }).catch(e=>alert('Export failed: '+e.message));
 }
 
-window.addEventListener('resize',()=>{if(token&&tsData)drawLine(tsData.labels,tsData.vals);});
+window.addEventListener('resize',redrawCharts);
 </script>
 </body>
 </html>
