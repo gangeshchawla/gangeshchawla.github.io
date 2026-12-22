@@ -20,12 +20,16 @@ Personal site of Gangesh Chawla, hosted free on GitHub Pages.
 
 If a build fails (for example a broken `articles.json`), the live site stays as it was and GitHub emails you.
 
-Ticking **Hide from Google** in admin keeps an essay on the site but out of search results and the sitemap.
+Essays are indexable by default. Tick **Hide from Google** in admin only for a deliberate draft: it then gets
+`noindex` and stays out of the sitemap and RSS feed.
 
 ## How the build works
 - `scripts/build.mjs` (Node, no packages) copies the repo into `_site/`, writes one page per essay from
   `_templates/essay.html`, renders essay cards into `index.html` and `perspectives/index.html`
-  (between `<!--BUILD:…-->` markers) and writes `sitemap.xml`.
+  (between `<!--BUILD:…-->` markers) and writes `sitemap.xml` from every built page whose meta robots allows
+  indexing (lastmod: essay `updatedAt`, otherwise the page's last git commit).
+- The build stops with an error if an indexable page lacks a title, description, self-referencing canonical or
+  `index, follow`, repeats another page's title or description, or has invalid JSON-LD.
 - `.github/workflows/pages.yml` runs the build, publishes `_site/` and runs `scripts/indexnow.mjs` on every push to `main`.
 - `scripts/og.py` (Python + Pillow) draws a 1200×630 share card for each essay without a cover image,
   using fonts in `_templates/fonts/`.

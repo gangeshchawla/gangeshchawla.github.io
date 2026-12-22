@@ -5,12 +5,16 @@
 // What it makes:
 //   /essays/<slug>/index.html  one static, fully rendered page per essay
 //   home + /perspectives/      essay cards rendered into the HTML (links Google can follow)
-//   /sitemap.xml               all pages plus every essay not hidden from search
+//   /sitemap.xml               every built page that is indexable (no noindex), found automatically
+//
+// Essays are indexable by default. Set "hideFromSearch": true on an essay (the admin's "Hide from Google")
+// only for deliberate drafts: it then gets noindex and stays out of the sitemap and RSS feed.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -54,6 +58,7 @@ const absImg = u => { u = GC.safeUrl(u); return !u ? '' : (u.startsWith('/') ? S
 const jsonLd = obj => JSON.stringify(obj, null, 0).replace(/</g, '\\u003c');
 
 // ---- Essay pages ----
+const ROBOTS_INDEX = 'index, follow, max-image-preview:large'; // same value as the hand-written pages
 const tpl = fs.readFileSync(path.join(ROOT, '_templates/essay.html'), 'utf8');
 const ogJobs = [];
 for (const a of articles) {
@@ -91,7 +96,7 @@ for (const a of articles) {
   const vals = {
     TITLE: attr(a.title), DESC: attr(desc), URL: url, IMAGE: esc(image),
     IMAGE_SIZE: cover ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="' + attr(a.title) + '">\n',
-    ROBOTS: a.hideFromSearch ? 'noindex, follow' : 'index, follow, max-image-preview:large',
+    ROBOTS: a.hideFromSearch === true ? 'noindex, follow' : ROBOTS_INDEX,
     PUBLISHED: esc(a.date), MODIFIED: esc(a.updatedAt || a.date),
     ARTICLE_TAGS: GC.tagsOf(a).map(t => `<meta property="article:tag" content="${attr(t)}">\n`).join(''),
     JSONLD: jsonLd(ld),
@@ -140,23 +145,9 @@ let persp = fill('perspectives/index.html', 'LIST', articles.filter(a => !a.feat
 if (!articles.length) persp = persp.replace('<div id="empty" class="empty" hidden>', '<div id="empty" class="empty">');
 fs.writeFileSync(path.join(OUT, 'perspectives/index.html'), persp);
 
-// ---- Sitemap ----
-const listed = articles.filter(a => !a.hideFromSearch);
-// lastmod uses the full timestamp so even a same-day edit counts as a change (used for search-engine pings)
+// ---- Essays that appear in the sitemap and RSS feed (everything except deliberate drafts) ----
+const listed = articles.filter(a => a.hideFromSearch !== true);
 const stamp = d => { const t = new Date(d); return isNaN(t) ? '' : t.toISOString().replace(/\.\d{3}Z$/, 'Z'); };
-const BASE = '2026-12-18';
-const newest = listed.map(a => stamp(a.updatedAt || a.date)).sort().pop() || '';
-const listDate = newest > BASE ? newest : BASE;
-const urls = [
-  [SITE + '/', listDate],
-  [SITE + '/about/', BASE],
-  [SITE + '/perspectives/', listDate],
-  ...listed.map(a => [full(a), stamp(a.updatedAt || a.date)])
-];
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.map(([u, d]) => `  <url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') +
-  '\n</urlset>\n');
 
 fs.writeFileSync(path.join(OUT, 'essays', '_og.json'), JSON.stringify(ogJobs.filter(j => !j.cover)));
 
@@ -231,5 +222,79 @@ const CSP_SKIP = ['admin', 'dashboard'].map(d => path.join(OUT, d) + path.sep);
   }
 })(OUT);
 
+// ---- Sitemap, generated from the built pages ----
+// Every HTML page whose meta robots allows indexing is included, under its canonical URL.
+// lastmod: an essay's updatedAt; for other pages, the last git commit that touched the page's source.
+// Home and Writing list essays, so they also move forward when an essay changes.
+function gitDate(rel) {
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', rel], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return out ? stamp(out) : '';
+  } catch { return ''; }
+}
+const meta = (html, re) => (html.match(re) || [])[1];
+const newestEssay = listed.map(a => stamp(a.updatedAt || a.date)).sort().pop() || '';
+const essayBySlug = new Map(articles.map(a => [GC.slugOf(a), a]));
+const pages = [];
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { walk(p); continue; }
+    if (!e.name.endsWith('.html')) continue;
+    const rel = path.relative(OUT, p).split(path.sep).join('/');
+    const html = fs.readFileSync(p, 'utf8');
+    const robots = meta(html, /<meta name="robots"[^>]*content="([^"]*)"/i) || '';
+    if (/noindex/i.test(robots) || rel === '404.html') continue;   // 404 is served for every missing URL
+    const route = '/' + rel.replace(/index\.html$/, '');
+    pages.push({ rel, route, html, robots,
+      title: meta(html, /<title>([^<]*)<\/title>/i) || '',
+      desc: meta(html, /<meta name="description" content="([^"]*)"/i) || '',
+      canonical: meta(html, /<link rel="canonical" href="([^"]*)"/i) || '' });
+  }
+})(OUT);
+pages.sort((a, b) => (a.route === '/' ? '' : a.route).localeCompare(b.route === '/' ? '' : b.route));
+const urls = pages.map(pg => {
+  let d;
+  const m = pg.route.match(/^\/essays\/([^/]+)\/$/);
+  if (m && essayBySlug.has(m[1])) { const a = essayBySlug.get(m[1]); d = stamp(a.updatedAt || a.date); }
+  else {
+    d = gitDate(pg.rel);
+    if ((pg.route === '/' || pg.route === '/perspectives/') && newestEssay > d) d = newestEssay;
+  }
+  return [pg.canonical, d];
+});
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map(([u, d]) => `  <url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') +
+  '\n</urlset>\n');
+
+// ---- SEO checks: the build fails rather than publish a page search engines would mishandle ----
+const problems = [];
+const seenTitle = new Map(), seenDesc = new Map();
+for (const pg of pages) {
+  const want = SITE + pg.route;
+  if (!pg.title) problems.push(`${pg.route}: missing <title>`);
+  if (!pg.desc) problems.push(`${pg.route}: missing meta description`);
+  if (pg.canonical !== want) problems.push(`${pg.route}: canonical is "${pg.canonical}", expected "${want}"`);
+  if (!/(^|,)\s*index\s*(,|$)/i.test(pg.robots) || !/follow/i.test(pg.robots)) problems.push(`${pg.route}: meta robots is "${pg.robots}", expected index, follow`);
+  if (pg.title && seenTitle.has(pg.title)) problems.push(`${pg.route}: same title as ${seenTitle.get(pg.title)}`);
+  if (pg.desc && seenDesc.has(pg.desc)) problems.push(`${pg.route}: same description as ${seenDesc.get(pg.desc)}`);
+  seenTitle.set(pg.title, pg.route); seenDesc.set(pg.desc, pg.route);
+  for (const [, block] of pg.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let ld;
+    try { ld = JSON.parse(block); } catch (e) { problems.push(`${pg.route}: JSON-LD is not valid JSON (${e.message})`); continue; }
+    if (ld['@context'] !== 'https://schema.org') problems.push(`${pg.route}: JSON-LD @context should be https://schema.org`);
+    const nodes = ld['@graph'] || [ld];
+    for (const n of nodes) if (!n['@type']) problems.push(`${pg.route}: JSON-LD node without @type`);
+    for (const n of nodes.filter(n => n['@type'] === 'BlogPosting')) {
+      if (!n.headline) problems.push(`${pg.route}: BlogPosting has no headline`);
+      if (!n.author || n.author.name !== 'Gangesh Chawla') problems.push(`${pg.route}: BlogPosting author should be Gangesh Chawla`);
+      if (!n.datePublished || isNaN(new Date(n.datePublished))) problems.push(`${pg.route}: BlogPosting datePublished is missing or invalid`);
+    }
+  }
+}
+if (problems.length) { console.error('SEO checks failed:\n  ' + problems.join('\n  ')); process.exit(1); }
+
 console.log(`Built ${articles.length} essay page(s): ${articles.map(a => GC.essayPath(a)).join(', ') || 'none'}`);
 console.log(`Sitemap: ${urls.length} URLs`);
+console.log(`SEO checks passed for ${pages.length} indexable pages: ${pages.map(p => p.route).join(', ')}`);
