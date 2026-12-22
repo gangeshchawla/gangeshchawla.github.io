@@ -138,7 +138,9 @@ if (articles.length) {
   if (show.length > 1) home = home.replace('<div id="posts">', '<div id="posts" class="stack">');
   fs.writeFileSync(path.join(OUT, 'index.html'), home);
 } else {
-  fill('index.html', 'HOME_POSTS', '');
+  // No essays yet: show the "No posts here yet" note instead of an empty section (same as Perspectives)
+  const home = fill('index.html', 'HOME_POSTS', '');
+  fs.writeFileSync(path.join(OUT, 'index.html'), home.replace('<div class="empty" id="empty" hidden>', '<div class="empty" id="empty">'));
 }
 fill('perspectives/index.html', 'FEATURED', articles.filter(a => a.featured).map(a => GC.card(a, { label: 'Featured' })).join('\n'));
 let persp = fill('perspectives/index.html', 'LIST', articles.filter(a => !a.featured).map(a => GC.card(a, { compact: true })).join('\n'));
@@ -149,6 +151,7 @@ fs.writeFileSync(path.join(OUT, 'perspectives/index.html'), persp);
 const listed = articles.filter(a => a.hideFromSearch !== true);
 const stamp = d => { const t = new Date(d); return isNaN(t) ? '' : t.toISOString().replace(/\.\d{3}Z$/, 'Z'); };
 
+fs.mkdirSync(path.join(OUT, 'essays'), { recursive: true }); // exists even when there are no essays
 fs.writeFileSync(path.join(OUT, 'essays', '_og.json'), JSON.stringify(ogJobs.filter(j => !j.cover)));
 
 // ---- RSS feed (feed readers, and RSS-to-email tools like Mailchimp) ----
