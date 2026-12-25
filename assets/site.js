@@ -187,7 +187,11 @@
       var r = prose.getBoundingClientRect(), total = r.height - window.innerHeight * 0.6;
       var done = Math.min(1, Math.max(0, -r.top / (total > 0 ? total : 1)));
       bar.style.transform = 'scaleX(' + done + ')';
-      if (toc) toc.classList.toggle('is-pinned', r.top < 90);
+      if (toc) {
+        var past = r.bottom < toc.offsetHeight + 120;  // essay text has ended: hide so it never covers what follows
+        toc.classList.toggle('is-pinned', r.top < 90 && !past);
+        toc.classList.toggle('is-done', past);
+      }
       var cur = null; heads.forEach(function (p) { if (p[0].getBoundingClientRect().top < 160) cur = p[1]; });
       links.forEach(function (a) { a.classList.toggle('is-current', a === cur); });
     }
