@@ -23,6 +23,8 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), cream b
 ## Layout signature
 
 - The header and hero sit on solid deep indigo with white text. This is the site's recognisable opening; keep it.
+- Essay pages open with the title, summary and byline on the same deep indigo band.
+- Essay section headings carry a short rani pink line above them; charts sit in a thin grey frame.
 - Rani pink is never a fill or a background, only a thin line.
 
 ## Type: Mukta only

@@ -298,3 +298,20 @@ h1,h2,h3,.brand{font-weight:600;letter-spacing:-.015em}
 .news{background:var(--mist)}
 ::selection{background:#F8D3E0;color:var(--ink)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig)}
+
+/* Essay pages: deep indigo title band, rani pink section marks, framed charts */
+.article{padding-top:0}
+.article>.back,.article>.chips,.article>h1,.article>.lede,.article>.byline{background:var(--accent);box-shadow:0 0 0 100vmax var(--accent);clip-path:inset(-1px -100vmax);margin:0}
+.article>.back{display:block;padding:44px 0 26px;color:#CFE2EC}
+.article>.chips{padding-bottom:4px}
+.article>.chips .chip{border-color:rgba(255,255,255,.45);color:#E5EEF3;background:transparent}
+.article>.chips .chip.hl{background:rgba(255,255,255,.16);color:#fff}
+.article>h1{padding:14px 0 18px;color:#fff}
+.article>.lede{padding-bottom:24px;color:#D5E5EE}
+.article>.byline{padding-bottom:40px;border-bottom:0;color:#B9D2E0}
+.article>.byline b{color:#fff}
+.prose{padding-top:44px}
+.prose h2{padding-top:18px;position:relative}
+.prose h2::before{content:"";position:absolute;top:0;left:0;width:44px;height:3px;background:var(--sig)}
+.prose blockquote{border-left:3px solid var(--sig);background:var(--mist);padding:14px 20px;border-radius:0 6px 6px 0;color:var(--ink)}
+.prose img{border:1px solid var(--line);border-radius:6px}
