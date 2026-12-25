@@ -225,19 +225,19 @@
   // Auto-advance only while the section is on screen; pause while the reader hovers, touches or tabs into it
   var sec=document.querySelector('.beliefs'),calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(sec&&!calm&&'IntersectionObserver' in window){
-    // on screen = at least half the section, or half the viewport when the section is taller than the screen (phones)
+    // Starts once the section is properly on screen. After that, scrolling it out of view only pauses the timer
+    // (it never resets), and it carries on from the same point when the section comes back.
+    var started=false,steps=[];for(var k=0;k<=20;k++)steps.push(k/20);
     new IntersectionObserver(function(es){es.forEach(function(e){
-      var seen=e.intersectionRatio>=.5||e.intersectionRect.height>=window.innerHeight*.5;
-      if(seen){if(!sec.classList.contains('autoplay')){sec.classList.add('autoplay');show(cur);}}
-      else sec.classList.remove('autoplay');});},{threshold:[0,.25,.5,.75,1]}).observe(sec);
-    var hold=function(){sec.classList.add('paused')},go=function(){sec.classList.remove('paused')};
-    var tabRow=sec.querySelector('.tabs');
-    // pause only while the pointer rests on the tab row, or keyboard focus is inside (a mouse click does not pause)
-    tabRow.addEventListener('mouseenter',hold);tabRow.addEventListener('mouseleave',go);
+      var vis=e.intersectionRect.height/Math.max(1,Math.min(e.boundingClientRect.height,window.innerHeight));
+      if(!started){if(vis>=.5){started=true;sec.classList.add('autoplay');show(cur);}}
+      else sec.classList.toggle('away',vis<.15);});},{threshold:steps}).observe(sec);
+    // Brief pause only for keyboard focus or a tap on a phone; mouse hover and clicks never pause it
+    var hold=function(){sec.classList.add('hold')},go=function(){sec.classList.remove('hold')};
     sec.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(':focus-visible'))hold();});
     sec.addEventListener('focusout',go);
-    sec.addEventListener('touchstart',function(){hold();clearTimeout(sec._t);sec._t=setTimeout(go,4000)},{passive:true});
-    document.addEventListener('visibilitychange',function(){document.hidden?hold():go()});
+    sec.addEventListener('touchstart',function(){hold();clearTimeout(sec._t);sec._t=setTimeout(go,3000)},{passive:true});
+    document.addEventListener('visibilitychange',function(){sec.classList.toggle('tabaway',document.hidden)});
   }
   show(0);
   var all=null,curC='all',fs=[].slice.call(document.querySelectorAll('.filter')),box=document.getElementById('posts'),empty=document.getElementById('empty');
