@@ -7,23 +7,30 @@ Set in December 2026. The aim: a look that is recognisably this site, years from
 | Role | Hex | Use |
 |---|---|---|
 | Deep indigo | `#00416A` | Buttons, active tabs, chart bars, links in navigation |
-| Light indigo | `#7FAFC8` | The marker: rules above numbers, link underlines in essays, the rule under the share-image headline |
+| Rani pink | `#D6336C` | The marker, used thinly: rules above numbers, link underlines in essays, the selected belief, the current page in the menu |
+| Light indigo | `#7FAFC8` | Rule under the share-image headline |
 | Pale indigo (charts) | `#A9C9DA` | The second series in a chart |
-| Indigo wash | `#EDF3F5` | Section bands, cards, chart panels |
+| Indigo wash | `#EDF3F5` | Cards, chart panels |
+| Mist | `#F1F5F8` | Section bands (beliefs, email sign-up) |
 | Ink | `#121B26` | Headings and body text on light pages; dark footer |
-| Body grey | `#4A535D` | Paragraph text |
+| Body grey | `#2F3842` | Paragraph text |
 | Paper | `#FFFFFF` | Page background |
 
 The deep indigo is the colour of real indigo dye, the word for which comes from the Greek *indikon*, "from India". It leans slightly green. Never swap it for violet "indigo" (`#6366F1` and friends), which is an AI-design default.
 
-Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), cream backgrounds, terracotta or amber accents.
+Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), cream backgrounds, terracotta, amber or turmeric accents (they read as Claude's own branding).
+
+## Layout signature
+
+- The header and hero sit on solid deep indigo with white text. This is the site's recognisable opening; keep it.
+- Rani pink is never a fill or a background, only a thin line.
 
 ## Type: Mukta only
 
 - Mukta by Ek Type, Mumbai (SIL Open Font License, self-hosted in `assets/fonts`).
-- Weights: 400 body, 500 headings, 600 labels and essay subheads, 700 rarely.
+- Weights: 400 body, 600 headings and numbers, 500 for the beliefs quote, 700 rarely.
 - One typeface for everything. No serif display face, no italics (Mukta has none).
-- Headlines stay modest: hero 38 to 58px, essay title 34 to 50px.
+- Headlines are confident: hero 42 to 70px, essay title 36 to 56px.
 
 ## Shapes and details
 
