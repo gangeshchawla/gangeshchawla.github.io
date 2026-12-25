@@ -19,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
 const SITE = 'https://gangeshchawla.com';
-const SKIP = new Set(['_site', '_templates', 'scripts', '.github', '.git', 'node_modules', 'README.md', '.DS_Store']);
+const SKIP = new Set(['_site', '_templates', 'scripts', '.github', '.git', 'node_modules', 'README.md', 'DESIGN.md', '.DS_Store']);
 
 // ---- Load the browser helpers (assets/site.js) so pages render exactly like the live site ----
 const sandbox = { window: {} };

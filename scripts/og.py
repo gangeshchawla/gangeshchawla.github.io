@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_site')
 FONTS = os.path.join(ROOT, '_templates', 'fonts')
 W, H, PAD = 1200, 630, 80
-INK, BODY, MUTED, PAPER, ACCENT, LINE = '#0F1B2D', '#3F4B5E', '#5A667A', '#F7F9FC', '#2457D6', '#D5DFEF'
+INK, BODY, MUTED, PAPER, ACCENT, LINE = '#121B26', '#4A535D', '#58626D', '#FFFFFF', '#00416A', '#CFD8DE'
 LABELS = {'MBA Experience': 'MBA life', 'Book Summary': 'Books'}
 
 
@@ -49,13 +49,13 @@ def card(job, face):
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, 12), fill=ACCENT)
 
-    label = font('HankenGrotesk-SemiBold.ttf', 24)
-    tags = ' · '.join(LABELS.get(t, t) for t in job['tags']).upper() or 'ESSAY'
-    d.text((PAD, 74), 'ESSAY  ·  ' + tags, font=label, fill=ACCENT)
+    label = font('Mukta-SemiBold.ttf', 24)
+    tags = ' · '.join(LABELS.get(t, t) for t in job['tags']) or 'Essay'
+    d.text((PAD, 74), 'Essay  ·  ' + tags, font=label, fill=ACCENT)
 
     # Largest title size that fits in 3 lines
-    for size in (80, 72, 64, 58, 52, 46):
-        tf = font('Newsreader-Medium.ttf', size)
+    for size in (72, 66, 60, 54, 48, 44):
+        tf = font('Mukta-Medium.ttf', size)
         lines = wrap(d, job['title'], tf, W - 2 * PAD)
         if len(lines) <= 3:
             break
@@ -71,7 +71,7 @@ def card(job, face):
 
     # Summary under short titles, if there's room above the divider
     if job.get('excerpt') and len(lines) <= 2:
-        ef = font('HankenGrotesk-Regular.ttf', 30)
+        ef = font('Mukta-Regular.ttf', 30)
         ex = wrap(d, job['excerpt'], ef, W - 2 * PAD - 80)[:2]
         y += 18
         for ln in ex:
@@ -83,10 +83,10 @@ def card(job, face):
     d.line((PAD, 470, W - PAD, 470), fill=LINE, width=2)
     face_img, mask = face
     img.paste(face_img, (PAD, 500), mask)
-    d.text((PAD + 104, 508), 'Gangesh Chawla', font=font('HankenGrotesk-SemiBold.ttf', 30), fill=INK)
-    d.text((PAD + 104, 550), 'gangeshchawla.com', font=font('HankenGrotesk-Regular.ttf', 24), fill=MUTED)
+    d.text((PAD + 104, 508), 'Gangesh Chawla', font=font('Mukta-SemiBold.ttf', 30), fill=INK)
+    d.text((PAD + 104, 550), 'gangeshchawla.com', font=font('Mukta-Regular.ttf', 24), fill=MUTED)
     rt = f"{job['readTime']} min read"
-    rf = font('HankenGrotesk-Regular.ttf', 24)
+    rf = font('Mukta-Regular.ttf', 24)
     d.text((W - PAD - d.textlength(rt, font=rf), 550), rt, font=rf, fill=BODY)
     return img
 
