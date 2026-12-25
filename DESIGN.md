@@ -27,6 +27,12 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), cream b
 - Essay section headings carry a short rani pink line above them; charts sit in a thin grey frame.
 - Rani pink is never a fill or a background, only a thin line.
 
+## Essay reading aids
+
+- Essays with three or more sections get an automatic "In this essay" list built from the section headings (scripts/build.mjs).
+- On wide screens the list sits beside the text and marks the current section in rani pink; a thin rani pink line at the top shows reading progress (assets/site.js).
+- The opening paragraph is set slightly larger.
+
 ## Type: Mukta only
 
 - Mukta by Ek Type, Mumbai (SIL Open Font License, self-hosted in `assets/fonts`).

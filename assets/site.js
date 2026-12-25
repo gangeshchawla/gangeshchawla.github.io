@@ -176,8 +176,27 @@
     });
   }
 
+  /* ---------- Essay pages: reading progress line and the contents box that follows the reader ---------- */
+  function essayReading() {
+    var prose = document.querySelector('.prose'); if (!prose) return;
+    var bar = document.createElement('div'); bar.className = 'read-progress'; bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    var toc = document.querySelector('.toc'), links = toc ? toc.querySelectorAll('a') : [], heads = [];
+    links.forEach(function (a) { var h = document.getElementById(a.getAttribute('href').slice(1)); if (h) heads.push([h, a]); });
+    function update() {
+      var r = prose.getBoundingClientRect(), total = r.height - window.innerHeight * 0.6;
+      var done = Math.min(1, Math.max(0, -r.top / (total > 0 ? total : 1)));
+      bar.style.transform = 'scaleX(' + done + ')';
+      if (toc) toc.classList.toggle('is-pinned', r.top < 90);
+      var cur = null; heads.forEach(function (p) { if (p[0].getBoundingClientRect().top < 160) cur = p[1]; });
+      links.forEach(function (a) { a.classList.toggle('is-current', a === cur); });
+    }
+    window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', update); update();
+  }
+
   if (w.document && document.querySelectorAll) {
     document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
     revealContacts();
+    essayReading();
   }
 })(window);

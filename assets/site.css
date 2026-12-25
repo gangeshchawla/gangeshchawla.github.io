@@ -315,3 +315,24 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig
 .prose h2::before{content:"";position:absolute;top:0;left:0;width:44px;height:3px;background:var(--sig)}
 .prose blockquote{border-left:3px solid var(--sig);background:var(--mist);padding:14px 20px;border-radius:0 6px 6px 0;color:var(--ink)}
 .prose img{border:1px solid var(--line);border-radius:6px}
+
+/* Essay reading aids: contents box, progress line, larger opening paragraph */
+.read-progress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--sig);transform:scaleX(0);transform-origin:0 50%;z-index:50;pointer-events:none}
+.toc{background:var(--mist);border-radius:6px;padding:18px 22px;margin:0 0 36px}
+.toc-h{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--muted)}
+.toc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.toc a{color:var(--ink);font-size:17px;line-height:1.35;text-decoration:none}
+.toc a:hover{color:var(--accent);text-decoration:underline;text-decoration-color:var(--sig);text-underline-offset:4px}
+.prose>.toc+p,.prose>p:first-child{font-size:22px;line-height:1.6;color:var(--ink)}
+.prose h2{scroll-margin-top:24px}
+@media(min-width:1320px){
+  .toc{position:absolute;left:calc(50% - 360px - 270px);width:230px;margin:0;background:transparent;padding:0}
+  .toc.is-pinned{position:fixed;top:40px}
+  .toc ul{gap:2px;border-left:2px solid var(--line)}
+  .toc a{display:block;font-size:15px;color:var(--muted);padding:6px 0 6px 14px;margin-left:-2px;border-left:2px solid transparent}
+  .toc a.is-current{color:var(--ink);font-weight:600;border-left-color:var(--sig)}
+  .prose>.toc+p{margin-top:0}
+}
+@media(prefers-reduced-motion:no-preference){.read-progress{transition:transform .1s linear}}
+.toc li{margin:0}
+@media(max-width:700px){.prose>.toc+p,.prose>p:first-child{font-size:20px}}

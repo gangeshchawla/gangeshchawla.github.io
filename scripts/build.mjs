@@ -29,6 +29,21 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/site.js'), 'utf8'), sand
 const GC = sandbox.window.GC;
 if (!GC || !GC.markdown) throw new Error('Could not load GC helpers from assets/site.js');
 
+// ---- "In this essay" contents box: ids on each section heading, list built from them (3+ sections only) ----
+function withToc(html) {
+  const used = new Set(), items = [];
+  const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (m, inner) => {
+    const text = inner.replace(/<[^>]+>/g, '').trim();
+    let id = GC.slugify(text.replace(/^\d+\.\s*/, '')) || 'section';
+    while (used.has(id)) id += '-2';
+    used.add(id); items.push({ id, text });
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
+  if (items.length < 3) return out;
+  const list = items.map(i => `<li><a href="#${i.id}">${esc(i.text)}</a></li>`).join('');
+  return `<nav class="toc" aria-label="In this essay"><p class="toc-h">In this essay</p><ul>${list}</ul></nav>\n` + out;
+}
+
 // ---- Read and check essays ----
 let articles = JSON.parse(fs.readFileSync(path.join(ROOT, 'articles.json'), 'utf8'));
 if (!Array.isArray(articles)) throw new Error('articles.json must be a list');
@@ -104,7 +119,7 @@ for (const a of articles) {
     LEDE: a.excerpt ? `<p class="lede">${esc(a.excerpt)}</p>` : '',
     DATE_ISO: GC.isoDate(a.date), DATE_LONG: GC.fmtDate(a.date, true), READTIME: esc(a.readTime || 5),
     COVER: cover ? `<figure class="hero-img"><img src="${esc(cover)}" alt=""></figure>` : '',
-    BODY: a.body ? GC.markdown(a.body, a.mediaBlocks) : `<p>${esc(a.excerpt || '')}</p>`,
+    BODY: a.body ? withToc(GC.markdown(a.body, a.mediaBlocks)) : `<p>${esc(a.excerpt || '')}</p>`,
     URL_ENC: encodeURIComponent(url), TITLE_ENC: encodeURIComponent(a.title),
     MORE: more.length ? `  <section class="wrap" style="padding-bottom:72px" aria-labelledby="more-h">
     <div class="section-head" style="margin-bottom:0"><div><h2 id="more-h">More essays</h2></div><a class="all-link ul" href="/perspectives/">All essays →</a></div>
