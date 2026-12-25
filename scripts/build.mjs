@@ -29,6 +29,16 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/site.js'), 'utf8'), sand
 const GC = sandbox.window.GC;
 if (!GC || !GC.markdown) throw new Error('Could not load GC helpers from assets/site.js');
 
+// ---- Cache-busting: essay images get ?v=<content hash>, so a redrawn chart shows up at once (browsers and Cloudflare cache by full URL) ----
+function versionAssets(html) {
+  return html.replace(/(src|href)="(\/assets\/[^"?#]+\.(?:webp|png|jpe?g|gif|svg))"/g, (m, attrName, p) => {
+    const file = path.join(ROOT, p);
+    if (!fs.existsSync(file)) return m;
+    const v = crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
+    return `${attrName}="${p}?v=${v}"`;
+  });
+}
+
 // ---- "In this essay" contents box: ids on each section heading, list built from them (3+ sections only) ----
 function withToc(html) {
   const used = new Set(), items = [];
@@ -119,7 +129,7 @@ for (const a of articles) {
     LEDE: a.excerpt ? `<p class="lede">${esc(a.excerpt)}</p>` : '',
     DATE_ISO: GC.isoDate(a.date), DATE_LONG: GC.fmtDate(a.date, true), READTIME: esc(a.readTime || 5),
     COVER: cover ? `<figure class="hero-img"><img src="${esc(cover)}" alt=""></figure>` : '',
-    BODY: a.body ? withToc(GC.markdown(a.body, a.mediaBlocks)) : `<p>${esc(a.excerpt || '')}</p>`,
+    BODY: a.body ? versionAssets(withToc(GC.markdown(a.body, a.mediaBlocks))) : `<p>${esc(a.excerpt || '')}</p>`,
     URL_ENC: encodeURIComponent(url), TITLE_ENC: encodeURIComponent(a.title),
     MORE: more.length ? `  <section class="wrap" style="padding-bottom:72px" aria-labelledby="more-h">
     <div class="section-head" style="margin-bottom:0"><div><h2 id="more-h">More essays</h2></div><a class="all-link ul" href="/perspectives/">All essays →</a></div>
@@ -173,7 +183,7 @@ fs.writeFileSync(path.join(OUT, 'essays', '_og.json'), JSON.stringify(ogJobs.fil
 const xmlEsc = t => String(t == null ? '' : t).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 const cdata = t => '<![CDATA[' + String(t).split(']]>').join(']]]]><![CDATA[>') + ']]>';
 const feedItems = listed.slice(0, 30).map(a => {
-  const html = (a.body ? GC.markdown(a.body, a.mediaBlocks) : `<p>${esc(a.excerpt || '')}</p>`).replace(/(src|href)="\//g, `$1="${SITE}/`);
+  const html = (a.body ? versionAssets(GC.markdown(a.body, a.mediaBlocks)) : `<p>${esc(a.excerpt || '')}</p>`).replace(/(src|href)="\//g, `$1="${SITE}/`);
   return `    <item>
       <title>${xmlEsc(a.title)}</title>
       <link>${full(a)}</link>
