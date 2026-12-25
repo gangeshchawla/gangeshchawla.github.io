@@ -3,7 +3,7 @@
 @font-face{font-family:"Mukta";src:url(fonts/mukta-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Mukta";src:url(fonts/mukta-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 
-:root{--ink:#121B26;--body:#4A535D;--muted:#58626D;--paper:#FFFFFF;--tint:#F3F2F4;--line:#E0E6EA;--line2:#CFD8DE;--accent:#3B1F4A;--accent-soft:#E7E4E9;--sig:#E07A9E;--serif:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--ink:#1D1623;--body:#4E4654;--muted:#5F5766;--paper:#FFFFFF;--tint:#F3F2F4;--line:#E7E2EA;--line2:#D9D2DE;--accent:#3B1F4A;--accent-soft:#E7E4E9;--sig:#E07A9E;--serif:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -32,7 +32,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 .btn-primary{background:var(--accent);color:#fff;padding:16px 26px}
 .btn-small{padding:11px 20px;font-weight:600}
 .btn-light{background:var(--paper);color:var(--ink);padding:16px 26px}
-.btn-outline{border:1.5px solid #3A4B66;padding:15px 24px;color:#F7F9FC;background:transparent}
+.btn-outline{border:1.5px solid #6A5577;padding:15px 24px;color:#FAF8FB;background:transparent}
 .btn-ghost{border:1.5px solid var(--line2);background:#fff;color:var(--ink)}
 .btn-ghost:hover{background:var(--accent-soft);border-color:var(--accent);box-shadow:none}
 
@@ -121,9 +121,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 .contact{background:var(--ink);color:var(--paper)}
 .contact > div.wrap{padding-top:112px;padding-bottom:88px;display:flex;flex-direction:column;gap:26px}
 .contact h2{font-size:clamp(48px,7vw,92px);line-height:1;letter-spacing:-.025em}
-.contact p{margin:0;max-width:580px;font-size:20px;color:#C3CEDF}
+.contact p{margin:0;max-width:580px;font-size:20px;color:#D6CCDC}
 .contact .btns{display:flex;flex-wrap:wrap;gap:12px}
-.site-footer{border-top:1px solid #24344F;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;color:#A9B6CA;padding-top:28px;padding-bottom:40px}
+.site-footer{border-top:1px solid #523C5E;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;color:#C2B6CB;padding-top:28px;padding-bottom:40px}
 
 /* about page */
 .page-intro{padding-top:72px;padding-bottom:64px}
@@ -167,7 +167,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 /* subscribe form */
 .subscribe{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 380px;max-width:560px}
 .subscribe input{flex:1 1 160px;min-height:54px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line2);background:#fff;color:var(--ink);font:inherit;font-size:16px}
-.subscribe input::placeholder{color:#6B7689}
+.subscribe input::placeholder{color:#726A79}
 .subscribe input:focus{outline:none;border-color:var(--accent)}
 .subscribe button{min-height:54px;padding:0 26px}
 .subscribe button:disabled{opacity:.6;cursor:wait}
@@ -192,7 +192,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 .byline b{color:var(--ink);font-weight:600}
 .hero-img{margin:36px 0 0;border-radius:12px;overflow:hidden}
 .hero-img img{display:block;width:100%}
-.prose{font-family:var(--serif);font-size:21px;line-height:1.7;color:#1B2638;padding-top:28px}
+.prose{font-family:var(--serif);font-size:21px;line-height:1.7;color:#231B2A;padding-top:28px}
 .prose p{margin:0 0 1.15em}
 .prose h2,.prose h3,.prose h4{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;line-height:1.2;margin:1.6em 0 .55em;color:var(--ink)}
 .prose h2{font-size:32px}.prose h3{font-size:26px}.prose h4{font-size:22px}
@@ -263,7 +263,7 @@ h1,h2,h3,.brand{font-weight:500;letter-spacing:-.01em}
 .filter,.round{border-radius:4px}
 .hero-img{border-radius:6px}
 .outside h3{font-style:normal}
-.prose{font-family:var(--sans);font-size:20px;line-height:1.7;color:#1C2631}
+.prose{font-family:var(--sans);font-size:20px;line-height:1.7;color:#221B28}
 .prose h2,.prose h3,.prose h4{font-weight:600;letter-spacing:-.005em}
 .prose a{color:var(--ink);text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:4px}
 .prose blockquote{border-left-color:var(--sig);font-style:normal}
@@ -274,7 +274,7 @@ input{border-radius:4px!important}
 
 
 /* Identity v2, Dec 2026: bolder type, deep indigo header and hero, rani pink marker. See DESIGN.md */
-:root{--body:#2F3842;--sig:#E07A9E;--mist:#F3F2F4}
+:root{--body:#352E3B;--sig:#E07A9E;--mist:#F3F2F4}
 h1,h2,h3,.brand{font-weight:600;letter-spacing:-.015em}
 .hero h1{font-size:clamp(42px,5.4vw,70px);line-height:1.06;letter-spacing:-.02em}
 .page-intro h1{font-size:clamp(42px,5.2vw,66px)}
@@ -349,3 +349,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig
 #lesson.slide{animation:beliefIn .44s cubic-bezier(.2,.7,.2,1)}
 @keyframes beliefIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#lesson.slide{animation:none}}
+
+/* Say hello section and footer: the same jamun band as the header, so the page opens and closes in the identity colour */
+.contact{background:var(--accent)}
+.contact .btn-light{color:var(--accent)}

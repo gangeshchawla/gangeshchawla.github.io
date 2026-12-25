@@ -8,7 +8,7 @@
 <meta name="author" content="Gangesh Chawla">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://gangeshchawla.com/">
-<meta name="theme-color" content="#0F1B2D">
+<meta name="theme-color" content="#3B1F4A">
 
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Gangesh Chawla">
@@ -225,13 +225,18 @@
   // Auto-advance only while the section is on screen; pause while the reader hovers, touches or tabs into it
   var sec=document.querySelector('.beliefs'),calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(sec&&!calm&&'IntersectionObserver' in window){
+    // on screen = at least half the section, or half the viewport when the section is taller than the screen (phones)
     new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting){if(!sec.classList.contains('autoplay')){sec.classList.add('autoplay');show(cur);}}
-      else sec.classList.remove('autoplay');});},{threshold:.5}).observe(sec);
+      var seen=e.intersectionRatio>=.5||e.intersectionRect.height>=window.innerHeight*.5;
+      if(seen){if(!sec.classList.contains('autoplay')){sec.classList.add('autoplay');show(cur);}}
+      else sec.classList.remove('autoplay');});},{threshold:[0,.25,.5,.75,1]}).observe(sec);
     var hold=function(){sec.classList.add('paused')},go=function(){sec.classList.remove('paused')};
-    sec.addEventListener('mouseenter',hold);sec.addEventListener('mouseleave',go);
-    sec.addEventListener('focusin',hold);sec.addEventListener('focusout',go);
-    sec.addEventListener('touchstart',function(){hold();clearTimeout(sec._t);sec._t=setTimeout(go,6000)},{passive:true});
+    var tabRow=sec.querySelector('.tabs');
+    // pause only while the pointer rests on the tab row, or keyboard focus is inside (a mouse click does not pause)
+    tabRow.addEventListener('mouseenter',hold);tabRow.addEventListener('mouseleave',go);
+    sec.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(':focus-visible'))hold();});
+    sec.addEventListener('focusout',go);
+    sec.addEventListener('touchstart',function(){hold();clearTimeout(sec._t);sec._t=setTimeout(go,4000)},{passive:true});
     document.addEventListener('visibilitychange',function(){document.hidden?hold():go()});
   }
   show(0);

@@ -3,7 +3,7 @@ Then run shoot.py to render 1600x1200 webp files into assets/essays/. See DESIGN
 import pathlib
 D=pathlib.Path(__file__).resolve().parent / 'html'
 D.mkdir(exist_ok=True)
-DK,LT,INK,BODY,MUTED,LINE,TINT,OUT,PINK='#3B1F4A','#C8B5D4','#121B26','#4A535D','#6A737D','#E3E0E6','#F3F2F4','#E2DAE8','#D6336C'
+DK,LT,INK,BODY,MUTED,LINE,TINT,OUT,PINK='#3B1F4A','#C8B5D4','#1D1623','#4E4654','#6A6270','#E3E0E6','#F3F2F4','#E2DAE8','#D6336C'
 CSS=f'''@font-face{{font-family:M;src:url(../../../assets/fonts/mukta-400.woff2);font-weight:400}}@font-face{{font-family:M;src:url(../../../assets/fonts/mukta-500.woff2);font-weight:500}}
 @font-face{{font-family:M;src:url(../../../assets/fonts/mukta-600.woff2);font-weight:600}}@font-face{{font-family:M;src:url(../../../assets/fonts/mukta-700.woff2);font-weight:700}}
 *{{box-sizing:border-box;margin:0}}html,body{{width:800px;height:600px;background:#fff}}
@@ -84,7 +84,7 @@ steps=[('1','Order','Doctor orders in the HIS'),('2','Connect','Connector passes
 page('radiology-workflow-his-ris-pacs-steps','How a scan becomes a report','The radiology workflow in six steps','<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+''.join(f'<div style="background:{TINT};border-radius:6px;padding:14px 18px;border-top:3px solid {DK}"><div style="font-size:15px;color:{DK};font-weight:700">Step {n}</div><div style="font-size:24px;font-weight:600;margin-top:2px">{t}</div><div style="font-size:16px;color:{BODY};line-height:1.35">{d}</div></div>' for n,t,d in steps)+'</div>',note='Simplified view')
 
 # PACS vs vis
-def card(k,t,d,items): return f'<div style="background:{TINT};border-radius:6px;padding:20px 22px"><div class="lab" style="font-size:16px;color:{DK}">{k}</div><div style="font-size:30px;font-weight:600;line-height:1.2">{t}</div><div style="font-size:16px;color:{BODY};padding-bottom:10px;border-bottom:1px solid #CFD8DE">{d}</div>'+''.join(f'<div style="font-size:17px;padding:9px 0;border-bottom:1px solid #CFD8DE">{i}</div>' for i in items[:-1])+f'<div style="font-size:17px;padding:9px 0 0">{items[-1]}</div></div>'
+def card(k,t,d,items): return f'<div style="background:{TINT};border-radius:6px;padding:20px 22px"><div class="lab" style="font-size:16px;color:{DK}">{k}</div><div style="font-size:30px;font-weight:600;line-height:1.2">{t}</div><div style="font-size:16px;color:{BODY};padding-bottom:10px;border-bottom:1px solid #D9D2DE">{d}</div>'+''.join(f'<div style="font-size:17px;padding:9px 0;border-bottom:1px solid #D9D2DE">{i}</div>' for i in items[:-1])+f'<div style="font-size:17px;padding:9px 0 0">{items[-1]}</div></div>'
 page('pacs-vs-advanced-visualisation-storage','PACS and visualisation server','What each system is used for','<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+card('PACS','Storage','Storing, viewing, comparing',['Every type of scan','Thicker slices, X-rays','Kept for years'])+card('Visualisation server','Analysis','3D views, measuring, planning',['CT, MRI, PET-CT, mammo','Thin, detailed slices','Kept for months'])+'</div>',note='Simplified view')
 
 # checklist
