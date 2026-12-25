@@ -525,7 +525,12 @@ function pageName(path){
   const a=(ARTICLES||[]).find(x=>'/essays/'+slugOf(x)+'/'===path);
   return a?a.title:path;
 }
-function skipPath(p){p=normPath(p);return p.startsWith('/admin')||p.startsWith('/dashboard')||p==='(not set)/';}
+// Essays that have been taken off the site (e.g. the old "Catch them Young" test essay) stay out of every list and chart.
+// Any /essays/ page no longer in articles.json counts as removed, as does the old /article/?id= link page.
+const REMOVED_TITLES=[/catch them young/i];
+function isRemoved(p){p=normPath(p);if(p.startsWith('/article/'))return true;if(p.startsWith('/essays/')&&ARTICLES)return!ARTICLES.some(a=>'/essays/'+slugOf(a)+'/'===p);return false;}
+function isRemovedTitle(t){return REMOVED_TITLES.some(r=>r.test(String(t||'')));}
+function skipPath(p){p=normPath(p);return p.startsWith('/admin')||p.startsWith('/dashboard')||p==='(not set)/'||isRemoved(p);}
 function cleanTitle(s){return String(s||'').replace(/\s*[|—-]\s*Gangesh Chawla.*$/,'').replace(/^Gangesh Chawla\s*[|—-]\s*.*$/,'Home');}
 function srcName(s){
   s=String(s||'');const m={'(direct)':'Direct','google':'Google','bing':'Bing','linkedin.com':'LinkedIn','lnkd.in':'LinkedIn','com.linkedin.android':'LinkedIn app','t.co':'X (Twitter)','l.facebook.com':'Facebook','m.facebook.com':'Facebook','l.instagram.com':'Instagram','com.google.android.gm':'Gmail app','mail.google.com':'Gmail','us2.campaign-archive.com':'Newsletter','mailchimp':'Newsletter','web.whatsapp.com':'WhatsApp','(not set)':'Unknown'};
@@ -621,7 +626,7 @@ function drawTrend(){
 }
 async function loadRT(){
   const data=await gaRT({metrics:[{name:'activeUsers'}],dimensions:[{name:'unifiedScreenName'}]});
-  const rows=data.rows||[];
+  const rows=(data.rows||[]).filter(r=>!isRemovedTitle(r.dimensionValues[0].value));
   document.getElementById('rtCount').textContent=rows.reduce((s,r)=>s+parseInt(r.metricValues[0].value),0);
   document.getElementById('rtPages').innerHTML=rows.length
     ?rows.slice(0,5).map(r=>'<div class="rt-page"><span class="rt-page-name">'+esc(cleanTitle(r.dimensionValues[0].value)||'Home')+'</span><span class="rt-page-count">'+r.metricValues[0].value+'</span></div>').join('')
@@ -657,7 +662,7 @@ async function loadEssays(){
     const data=await ga({dateRanges:[d],dimensions:[{name:'date'},{name:'pagePath'}],metrics:[{name:'screenPageViews'}],dimensionFilter:{filter:{fieldName:'pagePath',stringFilter:{matchType:'BEGINS_WITH',value:'/essays/'}}},limit:5000});
     const m={},tot={};
     (data.rows||[]).forEach(r=>{const day=gaDate(r.dimensionValues[0].value),p=normPath(r.dimensionValues[1].value),v=parseFloat(r.metricValues[0].value)||0;(m[p]=m[p]||{})[day]=((m[p]||{})[day]||0)+v;tot[p]=(tot[p]||0)+v;});
-    const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,6),dd=eachDay(d);
+    const top=Object.keys(tot).filter(p=>!isRemoved(p)).sort((a,b)=>tot[b]-tot[a]).slice(0,6),dd=eachDay(d);
     msg('essayChartMsg',top.length?'':(arts.length?'No essay views in this period yet.':'No essays published yet.'));
     chart('essayChart',t=>({type:'line',data:{labels:dd.map(lbl),datasets:top.map((p,i)=>lineDs(pageName(p),dd.map(x=>m[p][x]||0),palette(t)[i%6]))},options:base(t,{plugins:{legend:{display:true}}})}));
   });
@@ -716,8 +721,8 @@ async function searchInner(d,p){
   const [qs,ps]=await Promise.all([gsc({startDate:d.startDate,endDate:d.endDate,dimensions:['query'],rowLimit:25}),gsc({startDate:d.startDate,endDate:d.endDate,dimensions:['page'],rowLimit:25})]);
   await articles();
   const sortI=(a,b)=>b.impressions-a.impressions||b.clicks-a.clicks;
-  mtable('gscQueries',['Search','Clicks','Shown','Click rate','Position'],(qs.rows||[]).sort(sortI).map(r=>[esc(r.keys[0]),N(r.clicks),N(r.impressions),P(r.ctr),pos(r.position)]),'No searches yet for these dates. Google hides very rare searches for privacy, so early on this list can stay empty even when you are getting impressions.');
-  mtable('gscPages',['Page','Clicks','Shown','Click rate','Position'],(ps.rows||[]).sort(sortI).map(r=>{const path=String(r.keys[0]).replace(/^https?:\/\/[^/]+/,'');return[esc(pageName(path))+'<span class="sub">'+esc(normPath(path))+'</span>',N(r.clicks),N(r.impressions),P(r.ctr),pos(r.position)];}),'None of your pages has appeared in Google for these dates yet.');
+  mtable('gscQueries',['Search','Clicks','Shown','Click rate','Position'],(qs.rows||[]).filter(r=>!isRemovedTitle(r.keys[0])).sort(sortI).map(r=>[esc(r.keys[0]),N(r.clicks),N(r.impressions),P(r.ctr),pos(r.position)]),'No searches yet for these dates. Google hides very rare searches for privacy, so early on this list can stay empty even when you are getting impressions.');
+  mtable('gscPages',['Page','Clicks','Shown','Click rate','Position'],(ps.rows||[]).filter(r=>!isRemoved(String(r.keys[0]).replace(/^https?:\/\/[^/]+/,''))).sort(sortI).map(r=>{const path=String(r.keys[0]).replace(/^https?:\/\/[^/]+/,'');return[esc(pageName(path))+'<span class="sub">'+esc(normPath(path))+'</span>',N(r.clicks),N(r.impressions),P(r.ctr),pos(r.position)];}),'None of your pages has appeared in Google for these dates yet.');
 }
 
 /* ---------- Pages ---------- */
@@ -861,7 +866,7 @@ function renderSubTable(){
 async function loadSubVisits(){
   await articles();
   const data=await ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'eventCount'}],dimensionFilter:{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'subscribe'}}},orderBys:[{metric:{metricName:'eventCount'},desc:true}],limit:20});
-  const rows=merge(data.rows,p=>pageName(p));const total=rows.reduce((s,x)=>s+x[1],0);
+  const rows=merge(data.rows,p=>skipPath(p)?null:pageName(p));const total=rows.reduce((s,x)=>s+x[1],0);
   document.getElementById('subTotal').textContent=total?'('+total+' in this period)':'';
   if(!rows.length){document.getElementById('subVisits').innerHTML='<div class="error-msg" style="color:var(--muted)">No sign-ups through the website in this period</div>';return;}
   tbl('subVisits',rows,r=>r[0],r=>r[1],N,'bar-green');
