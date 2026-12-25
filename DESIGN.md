@@ -24,7 +24,7 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), teal (c
 
 - The header and hero sit on solid jamun with white text. This is the site's recognisable opening; keep it.
 - Essay pages open with the title, summary and byline on the same jamun band.
-- "Four things I believe" moves to the next belief every 5.6 seconds while on screen, sliding in from the right, with a filling pink timer line; it pauses on hover, touch or keyboard focus and stays still for readers who turn off motion.
+- "Four things I believe" moves to the next belief every 6.2 seconds while on screen, sliding in from the right, with a filling pink timer line; it pauses on hover, touch or keyboard focus and stays still for readers who turn off motion.
 - Essay section headings carry a short soft pink line above them; charts sit in a thin grey frame.
 - Soft pink is never a fill or a background, only a thin line.
 
