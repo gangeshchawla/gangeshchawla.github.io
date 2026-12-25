@@ -3,7 +3,7 @@
 @font-face{font-family:"Mukta";src:url(fonts/mukta-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Mukta";src:url(fonts/mukta-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 
-:root{--ink:#121B26;--body:#4A535D;--muted:#58626D;--paper:#FFFFFF;--tint:#EDF3F5;--line:#E0E6EA;--line2:#CFD8DE;--accent:#00416A;--accent-soft:#E2EDF2;--sig:#7FAFC8;--serif:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--ink:#121B26;--body:#4A535D;--muted:#58626D;--paper:#FFFFFF;--tint:#F3F2F4;--line:#E0E6EA;--line2:#CFD8DE;--accent:#3B1F4A;--accent-soft:#E7E4E9;--sig:#E07A9E;--serif:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -229,7 +229,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0
 .legal p,.legal li{color:var(--body)}
 .legal a{color:var(--accent);font-weight:600}
 
-/* Identity, Dec 2026: two indigos + Mukta (Ek Type, Mumbai). See DESIGN.md */
+/* Identity, Dec 2026: Mukta (originally two indigos; now jamun) (Ek Type, Mumbai). See DESIGN.md */
 body{font-size:18px}
 h1,h2,h3,.brand{font-weight:500;letter-spacing:-.01em}
 .hero h1{font-size:clamp(38px,4.4vw,58px);line-height:1.15;letter-spacing:-.01em}
@@ -270,11 +270,11 @@ h1,h2,h3,.brand{font-weight:500;letter-spacing:-.01em}
 .prose img{border-radius:4px}
 .embed{border-radius:6px}
 input{border-radius:4px!important}
-::selection{background:#CFE2EC;color:var(--ink)}
+::selection{background:#D9CFDF;color:var(--ink)}
 
 
 /* Identity v2, Dec 2026: bolder type, deep indigo header and hero, rani pink marker. See DESIGN.md */
-:root{--body:#2F3842;--sig:#D6336C;--mist:#F1F5F8}
+:root{--body:#2F3842;--sig:#E07A9E;--mist:#F3F2F4}
 h1,h2,h3,.brand{font-weight:600;letter-spacing:-.015em}
 .hero h1{font-size:clamp(42px,5.4vw,70px);line-height:1.06;letter-spacing:-.02em}
 .page-intro h1{font-size:clamp(42px,5.2vw,66px)}
@@ -290,9 +290,9 @@ h1,h2,h3,.brand{font-weight:600;letter-spacing:-.015em}
 .nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--sig)}
 .site-header .btn-primary{background:#fff;color:var(--accent)}
 .hero h1{color:#fff}
-.hero p{color:#D5E5EE}
+.hero p{color:#DCD7DE}
 .hero .btn-primary{background:#fff;color:var(--accent)}
-.hero figcaption{color:#B9D2E0}
+.hero figcaption{color:#CFC6D4}
 .beliefs{background:var(--mist)}
 .beliefs .tab[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--sig)}
 .news{background:var(--mist)}
@@ -302,13 +302,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig
 /* Essay pages: deep indigo title band, rani pink section marks, framed charts */
 .article{padding-top:0}
 .article>.back,.article>.chips,.article>h1,.article>.lede,.article>.byline{background:var(--accent);box-shadow:0 0 0 100vmax var(--accent);clip-path:inset(-1px -100vmax);margin:0}
-.article>.back{display:block;padding:44px 0 26px;color:#CFE2EC}
+.article>.back{display:block;padding:44px 0 26px;color:#D9CFDF}
 .article>.chips{padding-bottom:4px}
-.article>.chips .chip{border-color:rgba(255,255,255,.45);color:#E5EEF3;background:transparent}
+.article>.chips .chip{border-color:rgba(255,255,255,.45);color:#EAE4EE;background:transparent}
 .article>.chips .chip.hl{background:rgba(255,255,255,.16);color:#fff}
 .article>h1{padding:14px 0 18px;color:#fff}
-.article>.lede{padding-bottom:24px;color:#D5E5EE}
-.article>.byline{padding-bottom:40px;border-bottom:0;color:#B9D2E0}
+.article>.lede{padding-bottom:24px;color:#DCD7DE}
+.article>.byline{padding-bottom:40px;border-bottom:0;color:#CFC6D4}
 .article>.byline b{color:#fff}
 .prose{padding-top:44px}
 .prose h2{padding-top:18px;position:relative}
@@ -339,13 +339,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig
 .toc li{margin:0}
 @media(max-width:700px){.prose>.toc+p,.prose>p:first-child{font-size:20px}}
 
-/* Four things I believe: auto-advance every 8 seconds while on screen, with a filling timer line */
+/* Four things I believe: auto-advance every 5.6 seconds while on screen, with a filling timer line */
 .beliefs .tab{position:relative;overflow:hidden}
 .beliefs .tab[aria-selected="true"]{box-shadow:none}
 .beliefs .tab .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sig);transform:scaleX(1);transform-origin:0 50%}
-.beliefs.autoplay .tab .bar{animation:beliefTimer 8s linear forwards}
+.beliefs.autoplay .tab .bar{animation:beliefTimer 5.6s linear forwards}
 .beliefs.autoplay.paused .tab .bar{animation-play-state:paused}
 @keyframes beliefTimer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#lesson.slide{animation:beliefIn .55s cubic-bezier(.2,.7,.2,1)}
+#lesson.slide{animation:beliefIn .4s cubic-bezier(.2,.7,.2,1)}
 @keyframes beliefIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#lesson.slide{animation:none}}

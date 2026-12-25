@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_site')
 FONTS = os.path.join(ROOT, '_templates', 'fonts')
 W, H, PAD = 1200, 630, 80
-INK, BODY, MUTED, PAPER, ACCENT, LINE = '#121B26', '#4A535D', '#58626D', '#FFFFFF', '#00416A', '#CFD8DE'
+INK, BODY, MUTED, PAPER, ACCENT, LINE = '#121B26', '#4A535D', '#58626D', '#FFFFFF', '#3B1F4A', '#E3E0E6'
 LABELS = {'MBA Experience': 'MBA life', 'Book Summary': 'Books'}
 
 

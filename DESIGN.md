@@ -2,35 +2,36 @@
 
 Set in December 2026. The aim: a look that is recognisably this site, years from now, and does not read as AI-made. Keep these rules unless there is a deliberate decision to change them.
 
-## Colour: two indigos
+## Colour: jamun
 
 | Role | Hex | Use |
 |---|---|---|
-| Deep indigo | `#00416A` | Buttons, active tabs, chart bars, links in navigation |
-| Rani pink | `#D6336C` | The marker, used thinly: rules above numbers, link underlines in essays, the selected belief, the current page in the menu |
-| Light indigo | `#7FAFC8` | Rule under the share-image headline |
-| Pale indigo (charts) | `#A9C9DA` | The second series in a chart |
-| Indigo wash | `#EDF3F5` | Cards, chart panels |
-| Mist | `#F1F5F8` | Section bands (beliefs, email sign-up) |
+| Jamun | `#3B1F4A` | Header and hero band, essay title band, chart title bands, buttons, active tabs, chart bars |
+| Soft pink | `#E07A9E` | The marker, used thinly: rules above numbers, link underlines in essays, the selected belief and its timer line, the current page in the menu, the reading-progress line |
+| Light jamun (charts) | `#C8B5D4` | The second series in a chart |
+| Jamun wash | `#F3F2F4` | Section bands (beliefs, email sign-up), cards, contents box |
 | Ink | `#121B26` | Headings and body text on light pages; dark footer |
 | Body grey | `#2F3842` | Paragraph text |
 | Paper | `#FFFFFF` | Page background |
 
-The deep indigo is the colour of real indigo dye, the word for which comes from the Greek *indikon*, "from India". It leans slightly green. Never swap it for violet "indigo" (`#6366F1` and friends), which is an AI-design default.
+Jamun is the deep purple of the Indian jamun fruit. Keep it deep and flat: never brighten it toward violet, and never use it in gradients, which is an AI-design habit.
 
-Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), cream backgrounds, terracotta, amber or turmeric accents (they read as Claude's own branding).
+History: indigo (`#00416A`, then a brighter neel) was tried in December 2026 and dropped as too flat.
+
+Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), teal (crowded in healthcare), cream backgrounds, terracotta, amber or turmeric accents (they read as Claude's own branding), bright violet.
 
 ## Layout signature
 
-- The header and hero sit on solid deep indigo with white text. This is the site's recognisable opening; keep it.
-- Essay pages open with the title, summary and byline on the same deep indigo band.
-- Essay section headings carry a short rani pink line above them; charts sit in a thin grey frame.
-- Rani pink is never a fill or a background, only a thin line.
+- The header and hero sit on solid jamun with white text. This is the site's recognisable opening; keep it.
+- Essay pages open with the title, summary and byline on the same jamun band.
+- "Four things I believe" moves to the next belief every 5.6 seconds while on screen, sliding in from the right, with a filling pink timer line; it pauses on hover, touch or keyboard focus and stays still for readers who turn off motion.
+- Essay section headings carry a short soft pink line above them; charts sit in a thin grey frame.
+- Soft pink is never a fill or a background, only a thin line.
 
 ## Essay reading aids
 
 - Essays with three or more sections get an automatic "In this essay" list built from the section headings (scripts/build.mjs).
-- On wide screens the list sits beside the text and marks the current section in rani pink; a thin rani pink line at the top shows reading progress (assets/site.js).
+- On wide screens the list sits beside the text and marks the current section in soft pink; a thin soft pink line at the top shows reading progress (assets/site.js).
 - The opening paragraph is set slightly larger.
 
 ## Type: Mukta only
@@ -50,10 +51,10 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), cream b
 ## Charts
 
 - Every chart with more than one colour has a legend saying what each colour means.
-- Make new charts with `scripts/charts/make.py` and `scripts/charts/shoot.py` so they match the existing ones (800x600 layout, rendered at 1600x1200 webp).
+- Make new charts with `scripts/charts/make.py` and `scripts/charts/shoot.py` so they match the existing ones: a jamun title band with white title, 800x600 layout, rendered at 1600x1200 webp.
 - Footer line on every chart: a note on the left (for example "Indicative figures, rounded"), gangeshchawla.com on the right.
 
 ## Share images
 
-- Essay cards are drawn by `scripts/og.py` in Mukta and indigo.
-- The homepage image is `assets/og-image.jpg`: deep indigo panel, white Mukta headline, photo on the right.
+- Essay cards are drawn by `scripts/og.py` in Mukta and jamun.
+- The homepage image is `assets/og-image.jpg`: jamun panel, white Mukta headline, photo on the right.

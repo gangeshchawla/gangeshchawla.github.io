@@ -3,11 +3,13 @@ Then run shoot.py to render 1600x1200 webp files into assets/essays/. See DESIGN
 import pathlib
 D=pathlib.Path(__file__).resolve().parent / 'html'
 D.mkdir(exist_ok=True)
-DK,LT,INK,BODY,MUTED,LINE,TINT,OUT='#00416A','#A9C9DA','#121B26','#4A535D','#6A737D','#E0E6EA','#EDF3F5','#D3E3EC'
+DK,LT,INK,BODY,MUTED,LINE,TINT,OUT,PINK='#3B1F4A','#C8B5D4','#121B26','#4A535D','#6A737D','#E3E0E6','#F3F2F4','#E2DAE8','#D6336C'
 CSS=f'''@font-face{{font-family:M;src:url(../../../assets/fonts/mukta-400.woff2);font-weight:400}}@font-face{{font-family:M;src:url(../../../assets/fonts/mukta-500.woff2);font-weight:500}}
 @font-face{{font-family:M;src:url(../../../assets/fonts/mukta-600.woff2);font-weight:600}}@font-face{{font-family:M;src:url(../../../assets/fonts/mukta-700.woff2);font-weight:700}}
 *{{box-sizing:border-box;margin:0}}html,body{{width:800px;height:600px;background:#fff}}
-body{{font-family:M,sans-serif;color:{INK};padding:34px 40px 0;display:flex;flex-direction:column}}
+body{{font-family:M,sans-serif;color:{INK};display:flex;flex-direction:column}}
+.hd{{background:{DK};color:#fff;padding:28px 40px 22px}}.hd .sub{{color:#DCD7DE}}
+.bd{{flex:1;display:flex;flex-direction:column;padding:2px 40px 0}}
 h1{{font-size:32px;font-weight:600;letter-spacing:-.01em;line-height:1.15}}
 .sub{{font-size:18px;color:{BODY};margin-top:4px}}
 .main{{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 0}}
@@ -18,7 +20,7 @@ h1{{font-size:32px;font-weight:600;letter-spacing:-.01em;line-height:1.15}}
 def page(name,title,sub,main,legend=None,note='Indicative figures, rounded'):
     lg=''
     if legend: lg='<div class="legend">'+''.join(f'<span><i style="background:{c}"></i>{t}</span>' for c,t in legend)+'</div>'
-    html=f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><h1>{title}</h1><div class="sub">{sub}</div>{lg}<div class="main">{main}</div><div class="foot"><span>{note}</span><span>gangeshchawla.com</span></div></body></html>'
+    html=f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><header class="hd"><h1>{title}</h1><div class="sub">{sub}</div></header><div class="bd">{lg}<div class="main">{main}</div><div class="foot"><span>{note}</span><span>gangeshchawla.com</span></div></div></body></html>'
     (D/f'{name}.html').write_text(html)
 
 # 1 Occupancy
@@ -30,7 +32,7 @@ page('hospital-bed-occupancy-benchmark-india','Best in class is around 80%','Bed
   <div style="width:{x(75)}%;background:{OUT};border-radius:4px 0 0 4px;padding:7px 14px">Room to grow</div>
   <div style="width:{x(85)-x(75)}%;background:{DK}"></div>
   <div style="flex:1;background:{OUT};border-radius:0 4px 4px 0;padding:7px 14px">Headroom</div></div>
- <div style="position:absolute;left:{x(80)}%;top:72px;width:2px;height:54px;background:{INK}"></div>
+ <div style="position:absolute;left:{x(80)}%;top:72px;width:3px;height:54px;background:{PINK}"></div>
  <div style="position:absolute;top:126px;left:0;right:0;font-size:15px;color:{MUTED}">
   <span style="position:absolute;left:0">50%</span><span style="position:absolute;left:{x(75)}%;transform:translateX(-50%)">75%</span><span style="position:absolute;left:{x(85)}%;transform:translateX(-50%)">85%</span><span style="position:absolute;right:0">100%</span></div>
 </div><div style="font-size:17px;color:{BODY};margin-top:22px">Spare beds help place emergencies in the right ward.</div>''',
