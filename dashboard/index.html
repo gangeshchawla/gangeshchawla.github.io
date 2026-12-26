@@ -211,7 +211,7 @@
     <div class="tab" onclick="switchTab('subscribers',this)">Subscribers</div>
   </div>
 
-  <div class="banner" id="expiredBanner"><span>Your sign-in has expired, so the numbers have stopped updating.</span><button onclick="signIn()">Sign in again</button></div>
+  <div class="banner" id="expiredBanner"><span>Your hour-long sign-in has ended, so the numbers have stopped updating.</span><button onclick="signIn()">Continue (one click)</button></div>
 
   <!-- ============ OVERVIEW ============ -->
   <div id="tab-overview" class="tab-content active">
@@ -414,31 +414,59 @@ document.addEventListener('DOMContentLoaded',setThemeLabels);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBanner').style.display='block';});
 function doInstall(){if(deferred){deferred.prompt();deferred=null;}document.getElementById('installBanner').style.display='none';}
 
-/* ---------- Sign in ---------- */
+/* ---------- Sign in ----------
+   Google issues a read-only access token that lasts about an hour. It is kept in this tab's sessionStorage,
+   so a refresh keeps you signed in; closing the tab or "Sign out" clears it. After the first time, signing in
+   again is one click: Google skips the consent screen and, once your email is known, the account picker. */
+const TOK_KEY='gc-dash-tok', HINT_KEY='gc-dash-hint';
+let expTimer=null;
+function saveTok(r){try{sessionStorage.setItem(TOK_KEY,JSON.stringify({t:r.access_token,exp:Date.now()+((+r.expires_in||3599)-60)*1000,gsc:gscOK,sheets:sheetsOK}));}catch(e){}}
+function clearTok(){try{sessionStorage.removeItem(TOK_KEY);}catch(e){}}
+function startDash(expAt){
+  document.getElementById('expiredBanner').style.display='none';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  initDates();reloadAll();
+  if(rtTimer)clearInterval(rtTimer);
+  rtTimer=setInterval(()=>{if(token&&activeTab==='overview')loadRT().catch(()=>{});},30000);
+  if(expTimer)clearTimeout(expTimer);
+  if(expAt)expTimer=setTimeout(expired,Math.max(0,expAt-Date.now()));
+}
+function rememberEmail(t){
+  fetch('https://oauth2.googleapis.com/tokeninfo?access_token='+encodeURIComponent(t))
+    .then(r=>r.ok?r.json():null).then(j=>{if(j&&j.email){try{localStorage.setItem(HINT_KEY,j.email);}catch(e){}}}).catch(()=>{});
+}
 function signIn(){
   if(!window.google||!google.accounts||!google.accounts.oauth2){alert('Google sign-in is still loading. Try again in a moment.');return;}
-  const tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:[GA_SCOPE,GSC_SCOPE,SHEETS_SCOPE].join(' '),callback:(r)=>{
+  let hint='';try{hint=localStorage.getItem(HINT_KEY)||'';}catch(e){}
+  const tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:[GA_SCOPE,GSC_SCOPE,SHEETS_SCOPE,'email'].join(' '),prompt:'',hint:hint||undefined,callback:(r)=>{
     if(r.error){alert('Sign in failed: '+r.error);return;}
     token=r.access_token;
     gscOK=google.accounts.oauth2.hasGrantedAllScopes(r,GSC_SCOPE);
     sheetsOK=google.accounts.oauth2.hasGrantedAllScopes(r,SHEETS_SCOPE);
-    document.getElementById('expiredBanner').style.display='none';
-    document.getElementById('loginScreen').style.display='none';
-    document.getElementById('dashboard').style.display='block';
-    initDates();reloadAll();
-    if(rtTimer)clearInterval(rtTimer);
-    rtTimer=setInterval(()=>{if(token&&activeTab==='overview')loadRT().catch(()=>{});},30000);
+    saveTok(r);
+    if(google.accounts.oauth2.hasGrantedAllScopes(r,'email'))rememberEmail(r.access_token);
+    startDash(Date.now()+((+r.expires_in||3599)-60)*1000);
   }});
-  tc.requestAccessToken();
+  tc.requestAccessToken({prompt:'',hint:hint||undefined});
 }
+function resumeSession(){
+  let o=null;try{o=JSON.parse(sessionStorage.getItem(TOK_KEY)||'null');}catch(e){}
+  if(!o||!o.t||o.exp<=Date.now())return clearTok();
+  token=o.t;gscOK=!!o.gsc;sheetsOK=!!o.sheets;startDash(o.exp);
+}
+document.addEventListener('DOMContentLoaded',resumeSession);
 function signOut(){
   if(rtTimer){clearInterval(rtTimer);rtTimer=null;}
+  if(expTimer){clearTimeout(expTimer);expTimer=null;}
+  clearTok();
   const t=token;token=null;
   const done=()=>{document.getElementById('dashboard').style.display='none';document.getElementById('loginScreen').style.display='flex';};
   if(t&&window.google)google.accounts.oauth2.revoke(t,done);else done();
 }
 function expired(){
   if(rtTimer){clearInterval(rtTimer);rtTimer=null;}
+  clearTok();
   document.getElementById('expiredBanner').style.display='flex';
 }
 
