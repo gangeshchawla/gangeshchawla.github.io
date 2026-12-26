@@ -353,3 +353,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig
 /* Say hello section and footer: the same jamun band as the header, so the page opens and closes in the identity colour */
 .contact{background:var(--accent)}
 .contact .btn-light{color:var(--accent)}
+
+/* Typography: no single-word last lines, even rag, at every screen size.
+   Headings and short lines are balanced; paragraphs use "pretty" wrapping (Chrome, Edge, Safari).
+   Browsers without it get a non-breaking space between the last two words (assets/site.js). */
+h1,h2,h3,h4,.lede,.post h3,.panel blockquote,#lesson,.toc a,.stats dd,.strip li,.contact h2,.page-intro p{text-wrap:balance}
+p,li,blockquote,dd,figcaption,td{text-wrap:pretty}
+@media(max-width:600px){
+  .prose p,.prose li,.post p{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:8 4 4}
+}
+/* very small phones (320px): let the sign-up fields shrink instead of pushing the page sideways */
+.subscribe input,.subscribe button{min-width:0;max-width:100%}
+@media(max-width:360px){.subscribe{grid-template-columns:1fr!important;flex-wrap:wrap}.subscribe input,.subscribe button{width:100%}}

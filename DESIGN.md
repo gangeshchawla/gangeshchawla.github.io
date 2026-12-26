@@ -48,6 +48,12 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), teal (c
 - Labels in sentence case, never all caps.
 - Never colour or italicise one word or phrase of a headline.
 
+## Line breaks
+
+- Headings, summaries and short lines use balanced wrapping; paragraphs use "pretty" wrapping, so no line ends with a single word at any screen size. Older browsers get a non-breaking space between the last two words (assets/site.js).
+- On phones, essay paragraphs hyphenate long words only, to keep the right edge even.
+- Check with a width sweep (320, 390, 768, 1280, 1440px) before publishing layout changes.
+
 ## Charts
 
 - Every chart and table has a legend above it, at least 21px in the 800px layout so it can be read on a phone. `make.py` stops with an error if one is missing.

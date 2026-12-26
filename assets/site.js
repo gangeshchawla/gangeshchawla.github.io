@@ -198,8 +198,22 @@
     window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', update); update();
   }
 
+  /* ---------- No single-word last lines in browsers without CSS text-wrap: pretty ---------- */
+  function noWidows() {
+    if (w.CSS && CSS.supports && CSS.supports('text-wrap', 'pretty')) return;
+    document.querySelectorAll('h1,h2,h3,h4,p,li,blockquote,.lede,dd,figcaption').forEach(function (el) {
+      var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, last = null;
+      while ((n = tw.nextNode())) if (/\S/.test(n.data)) last = n;
+      if (!last) return;
+      var m = last.data.match(/^([\s\S]*\S)\s+(\S+)(\s*)$/);
+      // only bind short pairs, so a long joined chunk can never overflow a narrow phone screen
+      if (m && m[2].length <= 10 && m[1].split(/\s+/).pop().length + m[2].length <= 18) last.data = m[1] + '\u00A0' + m[2] + m[3];
+    });
+  }
+
   if (w.document && document.querySelectorAll) {
     document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
+    noWidows();
     revealContacts();
     essayReading();
   }
