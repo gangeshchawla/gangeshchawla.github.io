@@ -123,6 +123,13 @@
     .mtable td.hl{color:var(--ink);}
     .mtable .sub{display:block;font-size:14px;color:var(--muted);margin-top:3px;font-family:'Mukta',system-ui,sans-serif;}
     .table-scroll{overflow-x:auto;}
+    .linkmaker{margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+    .lm-title{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:10px;}
+    .lm-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .lm-row select{max-width:420px;flex:1 1 260px;min-width:0;}
+    .lm-row input{flex:1 1 220px;min-width:0;}
+    .lm-out{margin-top:10px;font-size:14px;color:var(--muted);word-break:break-all;}
+    .sc-sub{font-size:14px;color:var(--ink);margin-bottom:2px;}
     .note{font-size:15px;color:var(--muted);line-height:1.6;margin-top:16px;}
     .note a,.error-msg a{color:var(--accent);}
     .banner{display:none;background:var(--card);border:1px solid var(--orange);color:var(--ink);border-radius:10px;padding:12px 16px;margin:16px 48px 0;font-size:16px;align-items:center;justify-content:space-between;gap:12px;}
@@ -204,6 +211,7 @@
 
   <div class="tabs">
     <div class="tab active" onclick="switchTab('overview',this)">Overview</div>
+    <div class="tab" onclick="switchTab('results',this)">Results</div>
     <div class="tab" onclick="switchTab('essays',this)">Essays</div>
     <div class="tab" onclick="switchTab('search',this)">Google search</div>
     <div class="tab" onclick="switchTab('content',this)">Pages</div>
@@ -245,6 +253,38 @@
     </main>
   </div>
 
+  <!-- ============ RESULTS ============ -->
+  <div id="tab-results" class="tab-content">
+    <main>
+      <div class="scorecards four">
+        <div class="sc c-blue"><div class="sc-label">Contact clicks</div><div class="sc-value v-blue" id="rContact">-</div><div class="sc-delta" id="rd0"></div></div>
+        <div class="sc c-green"><div class="sc-label">Newsletter sign-ups</div><div class="sc-value v-green" id="rSub">-</div><div class="sc-delta" id="rd1"></div></div>
+        <div class="sc c-purple"><div class="sc-label">Sign-up rate</div><div class="sc-value v-purple" id="rRate">-</div><div class="sc-delta" id="rd2"></div></div>
+        <div class="sc c-orange"><div class="sc-label">Essay shares</div><div class="sc-value v-orange" id="rShare">-</div><div class="sc-delta" id="rd3"></div></div>
+      </div>
+      <div class="grid-eq">
+        <div class="panel"><div class="panel-title">Contact and share clicks, by type</div><div id="contactType"><div class="loading">Fetching data</div></div></div>
+        <div class="panel"><div class="panel-title">Pages where readers got in touch</div><div id="contactPages"><div class="loading">Fetching data</div></div></div>
+      </div>
+      <div id="resMsg"></div>
+      <div class="panel-full">
+        <div class="panel-title">Visitors from AI assistants</div>
+        <div class="table-scroll" id="aiTable"><div class="loading">Fetching data</div></div>
+        <p class="note">Visits that came from a link in ChatGPT, Perplexity, Gemini, Copilot, Claude and similar tools. Some AI apps open links without saying where the visitor came from; those visits show as Direct, so read these figures as the minimum. An engaged visit is one that lasted over 10 seconds, viewed two pages, or included a sign-up or contact click.</p>
+      </div>
+      <div class="panel-full">
+        <div class="panel-title">Visits from your LinkedIn posts</div>
+        <div class="table-scroll" id="liTable"><div class="loading">Fetching data</div></div>
+        <div class="linkmaker">
+          <div class="lm-title">Make a tracked link for your next LinkedIn post</div>
+          <div class="lm-row"><select id="lmPage" class="date-input" aria-label="Page to link to"></select><input id="lmName" class="date-input" placeholder="Post name, for example ct-mri-launch" maxlength="60" aria-label="Post name"><button class="action-btn" id="lmCopy" onclick="copyLink(this)">Copy link</button></div>
+          <div class="lm-out" id="lmOut"></div>
+        </div>
+        <p class="note">Put the tracked link in your post instead of the plain address. Each post name then gets its own row in the table above. Visits through plain links still count, under "Plain links".</p>
+      </div>
+    </main>
+  </div>
+
   <!-- ============ ESSAYS ============ -->
   <div id="tab-essays" class="tab-content">
     <main>
@@ -256,7 +296,7 @@
       <div class="panel-full">
         <div class="panel-title">Essay scorecard</div>
         <div class="table-scroll" id="essayTable"><div class="loading">Fetching data</div></div>
-        <p class="note"><b>Reading time</b> is the average time each reader spent with the essay open on screen. <b>Read to the end</b> is the share of readers who scrolled at least 90% of the way down. <b>Google</b> columns show how often the essay appeared in Google results, how often it was clicked, and its average position. Google's figures run about 2 to 3 days behind.</p>
+        <p class="note"><b>Reading time</b> is the average time each reader spent with the essay open on screen. <b>Read to the end</b> is the share of readers who scrolled at least 90% of the way down. <b>Sign-up rate</b> is newsletter sign-ups made on the essay page, divided by its readers. <b>Google</b> columns show how often the essay appeared in Google results, how often it was clicked, and its average position. Google's figures run about 2 to 3 days behind.</p>
       </div>
     </main>
   </div>
@@ -269,6 +309,12 @@
         <div class="sc c-purple"><div class="sc-label">Times shown in Google</div><div class="sc-value v-purple" id="gImpr">-</div><div class="sc-delta" id="gd1"></div></div>
         <div class="sc c-green"><div class="sc-label">Click rate</div><div class="sc-value v-green" id="gCtr">-</div><div class="sc-delta" id="gd2"></div></div>
         <div class="sc c-orange"><div class="sc-label">Avg position</div><div class="sc-value v-orange" id="gPos">-</div><div class="sc-delta" id="gd3"></div></div>
+      </div>
+      <div class="scorecards four">
+        <div class="sc c-purple"><div class="sc-label">Shown in Google's AI answers</div><div class="sc-value v-purple" id="gAi">-</div><div class="sc-sub" id="gAiC"></div><div class="sc-delta" id="gAiD"></div></div>
+        <div class="sc c-blue"><div class="sc-label">Shown in Google Images</div><div class="sc-value v-blue" id="gImg">-</div><div class="sc-sub" id="gImgC"></div><div class="sc-delta" id="gImgD"></div></div>
+        <div class="sc c-green"><div class="sc-label">Shown in Google Discover</div><div class="sc-value v-green" id="gDisc">-</div><div class="sc-sub" id="gDiscC"></div><div class="sc-delta" id="gDiscD"></div></div>
+        <div class="sc c-orange"><div class="sc-label">Searches nearly on page one</div><div class="sc-value v-orange" id="gNear">-</div><div class="sc-sub">Positions 8 to 20</div><div class="sc-delta">Small edits can lift these</div></div>
       </div>
       <div class="panel-full">
         <div class="panel-title">Google search, each day</div>
@@ -283,6 +329,16 @@
         <div class="panel-title">Your pages in Google</div>
         <div class="table-scroll" id="gscPages"><div class="loading">Fetching data</div></div>
         <p class="note">Google's search data runs about 2 to 3 days behind, and a new page appears here only after Google has indexed it. Position 1 is the top result; positions 1 to 10 are page one.</p>
+      </div>
+      <div class="panel-full">
+        <div class="panel-title">Searches nearly on page one</div>
+        <div class="table-scroll" id="gscNear"><div class="loading">Fetching data</div></div>
+        <p class="note">Searches where one of your pages sits at positions 8 to 20, at the bottom of page one or on page two. A clearer title, a sharper summary, or a section that answers the search directly can move them up. Sorted by how often they were shown.</p>
+      </div>
+      <div class="panel-full">
+        <div class="panel-title">Your pages in AI answers, Images and Discover</div>
+        <div class="table-scroll" id="gscTypes"><div class="loading">Fetching data</div></div>
+        <p class="note"><b>AI answers</b> are Google's AI features in Search, such as AI Overviews. Google reports them from 18 May 2026 and gives no position for them. <b>Images</b> counts your pictures, mostly the essay charts, shown on Google's Images tab. <b>Discover</b> is the article feed in the Google app and on Android phones. Google shows a site there only once it trusts it, so Discover often stays at zero for a young site.</p>
       </div>
     </main>
   </div>
@@ -480,7 +536,7 @@ function switchTab(name,el){
 }
 function loadTab(name){
   loaded[name]=true;
-  const fns={overview:loadOverview,essays:loadEssays,search:loadSearch,content:loadContent,audience:loadAudience,subscribers:loadSubscribers};
+  const fns={overview:loadOverview,results:loadResults,essays:loadEssays,search:loadSearch,content:loadContent,audience:loadAudience,subscribers:loadSubscribers};
   (fns[name]||function(){})();
 }
 function reloadAll(){Object.keys(loaded).forEach(k=>delete loaded[k]);loadTab(activeTab);}
@@ -618,7 +674,7 @@ const KPIS=[
   {k:'sessions',label:'Visits',fmt:N,c:'blue'},
   {k:'screenPageViews',label:'Page views',fmt:N,c:'yellow'},
   {k:'averageSessionDuration',label:'Avg visit length',fmt:D,c:'purple'},
-  {k:'bounceRate',label:'Bounce rate',fmt:P,c:'orange',lower:true},
+  {k:'engagementRate',label:'Engagement rate',fmt:P,c:'orange'},
   {k:'newUsers',label:'New visitors',fmt:N,c:'red'}];
 function loadOverview(){
   articles();
@@ -648,7 +704,7 @@ function drawTrend(){
       lineDs('This period',OV.cur.map(r=>r[i]),t.accent,{fill:true,backgroundColor:rgba(t.accent,0.12)}),
       lineDs('Previous period',OV.prev.map(r=>r[i]),t.muted,{borderDash:[4,4],borderWidth:1.5,pointRadius:0,backgroundColor:t.muted})]},
     options:base(t,{plugins:{legend:{display:true},tooltip:{callbacks:{title:c=>{const k=c[0].dataIndex;return lbl(OV.days[k])+'  vs  '+lbl(OV.pdays[k]);},label:c=>' '+c.dataset.label+': '+x.fmt(c.raw)}}},
-      scales:{y:{ticks:{callback:v=>x.k==='bounceRate'?Math.round(v*100)+'%':x.k==='averageSessionDuration'?Math.round(v/60)+'m':v}}}})}));
+      scales:{y:{ticks:{callback:v=>x.k==='engagementRate'?Math.round(v*100)+'%':x.k==='averageSessionDuration'?Math.round(v/60)+'m':v}}}})}));
 }
 async function loadRT(){
   const data=await gaRT({metrics:[{name:'activeUsers'}],dimensions:[{name:'unifiedScreenName'}]});
@@ -680,6 +736,105 @@ async function loadRefs(){
   tbl('topRefs',rows,r=>r[0],r=>r[1],N,'bar-blue');
 }
 
+/* ---------- Results ---------- */
+const CONTACT_EV=['contact_email','contact_linkedin','contact_whatsapp'],SHARE_EV=['share_linkedin','share_copy'];
+const EVNAME={contact_email:'Email',contact_linkedin:'LinkedIn profile',contact_whatsapp:'WhatsApp',share_linkedin:'Shared on LinkedIn',share_copy:'Copied the essay link'};
+const evIn=list=>({filter:{fieldName:'eventName',inListFilter:{values:list}}});
+const srcRe=re=>({filter:{fieldName:'sessionSource',stringFilter:{matchType:'PARTIAL_REGEXP',value:re,caseSensitive:false}}});
+const AI_RE='chatgpt|openai|perplexity|gemini|bard\\.google|copilot|claude|anthropic|deepseek|meta\\.ai|grok|you\\.com|phind|mistral|poe\\.com';
+function aiName(s){s=String(s||'').toLowerCase();return/chatgpt|openai/.test(s)?'ChatGPT':/perplexity/.test(s)?'Perplexity':/gemini|bard/.test(s)?'Gemini':/copilot/.test(s)?'Copilot':/claude|anthropic/.test(s)?'Claude':/deepseek/.test(s)?'DeepSeek':/meta\.ai/.test(s)?'Meta AI':/grok/.test(s)?'Grok':s;}
+function short(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+'…':t;}
+function loadResults(){
+  guard('contactType',resultCards);
+  guard('contactPages',async()=>{await articles();const r=await ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'eventCount'}],dimensionFilter:evIn(CONTACT_EV),limit:50});
+    const rows=merge(r.rows,p=>skipPath(p)?null:pageName(p)).slice(0,8);
+    if(!rows.length){document.getElementById('contactPages').innerHTML='<div class="error-msg" style="color:var(--muted)">No contact clicks in this period yet</div>';return;}
+    tbl('contactPages',rows,x=>x[0],x=>x[1],N,'bar-green');});
+  guard('aiTable',aiVisitors);
+  guard('liTable',linkedinPosts);
+  linkMaker();
+}
+async function resultCards(){
+  const d=dr(),p=drPrev(),all=CONTACT_EV.concat(SHARE_EV,['subscribe']);
+  const ev=r=>ga({dateRanges:[r],dimensions:[{name:'eventName'}],metrics:[{name:'eventCount'}],dimensionFilter:evIn(all)});
+  const us=r=>ga({dateRanges:[r],metrics:[{name:'totalUsers'}]});
+  const [ec,ep,uc,up]=await Promise.all([ev(d),ev(p),us(d),us(p)]);
+  const cnt=r=>{const m={};(r.rows||[]).forEach(x=>m[x.dimensionValues[0].value]=parseFloat(x.metricValues[0].value)||0);return m;};
+  const sum=(m,l)=>l.reduce((s,k)=>s+(m[k]||0),0),users=r=>r.rows?parseFloat(r.rows[0].metricValues[0].value)||0:0;
+  const c=cnt(ec),q=cnt(ep),u=users(uc),v=users(up);
+  const vals=[[sum(c,CONTACT_EV),sum(q,CONTACT_EV)],[c.subscribe||0,q.subscribe||0],[u?(c.subscribe||0)/u:0,v?(q.subscribe||0)/v:0],[sum(c,SHARE_EV),sum(q,SHARE_EV)]];
+  ['rContact','rSub','rRate','rShare'].forEach((id,i)=>{document.getElementById(id).textContent=i===2?(u?P(vals[i][0]):'–'):N(vals[i][0]);delta(document.getElementById('rd'+i),vals[i][0],vals[i][1]);});
+  const rows=CONTACT_EV.concat(SHARE_EV).map(k=>[EVNAME[k],c[k]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(rows.length)tbl('contactType',rows,x=>x[0],x=>x[1],N,'');
+  else document.getElementById('contactType').innerHTML='<div class="error-msg" style="color:var(--muted)">No contact or share clicks in this period yet</div>';
+  msg('resMsg','Contact and share clicks are counted from 26 December 2026, when tracking was added. Sign-ups are counted from launch. Sign-up rate is sign-ups divided by visitors.');
+}
+async function aiVisitors(){
+  await articles();
+  const [r,tot]=await Promise.all([ga({dateRanges:[dr()],dimensions:[{name:'sessionSource'},{name:'landingPage'}],metrics:[{name:'sessions'},{name:'engagedSessions'}],dimensionFilter:srcRe(AI_RE),limit:500}),ga({dateRanges:[dr()],metrics:[{name:'sessions'}]})]);
+  const m={};
+  const aiRe=new RegExp(AI_RE,'i');
+  (r.rows||[]).filter(x=>aiRe.test(x.dimensionValues[0].value)).forEach(x=>{const k=aiName(x.dimensionValues[0].value),lp=normPath(x.dimensionValues[1].value),v=x.metricValues.map(y=>parseFloat(y.value)||0);const a=m[k]||(m[k]={s:0,e:0,lp:{}});a.s+=v[0];a.e+=v[1];if(!skipPath(lp))a.lp[lp]=(a.lp[lp]||0)+v[0];});
+  const all=tot.rows?parseFloat(tot.rows[0].metricValues[0].value)||0:0;
+  mtable('aiTable',['Assistant','Visits','Share of all visits','Engaged visits','Top page they landed on'],Object.entries(m).sort((a,b)=>b[1].s-a[1].s).map(([k,a])=>{const top=Object.entries(a.lp).sort((x,y)=>y[1]-x[1])[0];return[esc(k),N(a.s),all?P(a.s/all):'–',a.s?P(a.e/a.s):'–',top?esc(short(pageName(top[0]),48)):'–'];}),
+    'No visits from AI assistants in this period yet. When ChatGPT, Perplexity, Gemini, Copilot or Claude link to your essays, those visits will show here.');
+}
+async function linkedinPosts(){
+  const f=srcRe('linkedin|lnkd');
+  const sf={andGroup:{expressions:[f,{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'subscribe'}}}]}};
+  const [r,s]=await Promise.all([
+    ga({dateRanges:[dr()],dimensions:[{name:'sessionCampaignName'}],metrics:[{name:'sessions'},{name:'totalUsers'},{name:'engagedSessions'},{name:'userEngagementDuration'}],dimensionFilter:f,limit:100}),
+    ga({dateRanges:[dr()],dimensions:[{name:'sessionCampaignName'}],metrics:[{name:'eventCount'}],dimensionFilter:sf,limit:100}).catch(()=>({}))]);
+  const name=c=>(!c||c.charAt(0)==='(')?'Plain links (feed, profile, messages)':c.replace(/[-_]+/g,' ');
+  const m={};
+  (r.rows||[]).forEach(x=>{const k=name(x.dimensionValues[0].value),v=x.metricValues.map(y=>parseFloat(y.value)||0);const a=m[k]||(m[k]={s:0,u:0,e:0,t:0,sub:0});a.s+=v[0];a.u+=v[1];a.e+=v[2];a.t+=v[3];});
+  (s.rows||[]).forEach(x=>{const k=name(x.dimensionValues[0].value);(m[k]||(m[k]={s:0,u:0,e:0,t:0,sub:0})).sub+=parseFloat(x.metricValues[0].value)||0;});
+  mtable('liTable',['Post','Visits','Readers','Engaged visits','Avg time per reader','Sign-ups'],Object.entries(m).sort((a,b)=>b[1].s-a[1].s).map(([k,a])=>[esc(k),N(a.s),N(a.u),a.s?P(a.e/a.s):'–',a.u?D(a.t/a.u):'–',N(a.sub)]),
+    'No visits from LinkedIn in this period yet.');
+}
+function slugPost(t){return String(t||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);}
+async function linkMaker(){
+  const sel=document.getElementById('lmPage');if(sel.options.length)return;
+  const arts=(await articles()).filter(a=>a.id!=='preview_temp').sort((a,b)=>new Date(b.date)-new Date(a.date));
+  sel.innerHTML=arts.map(a=>'<option value="/essays/'+esc(slugOf(a))+'/">'+esc(a.title)+'</option>').join('')+'<option value="/">Home page</option>';
+  sel.onchange=buildLink;document.getElementById('lmName').oninput=buildLink;buildLink();
+}
+function buildLink(){
+  const n=slugPost(document.getElementById('lmName').value),p=document.getElementById('lmPage').value||'/';
+  const u='https://gangeshchawla.com'+p+'?utm_source=linkedin&utm_medium=social&utm_campaign='+(n||'post-name');
+  document.getElementById('lmOut').textContent=u;return n?u:'';
+}
+function copyLink(b){
+  const u=buildLink();if(!u){document.getElementById('lmName').focus();document.getElementById('lmOut').textContent='Type a short post name first, for example ct-mri-launch';return;}
+  const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1500);};
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>{});else done();
+}
+
+/* ---------- Google search: AI answers, Images, Discover, nearly page one ---------- */
+async function searchExtras(d,p){
+  await articles();
+  const q=(b,r)=>gsc(Object.assign({startDate:r.startDate,endDate:r.endDate},b)).catch(e=>({error:e.message}));
+  const T={ai:{type:'web',scope:'generativeAi'},img:{type:'image'},disc:{type:'discover'}},ids={ai:'gAi',img:'gImg',disc:'gDisc'},keys=Object.keys(T);
+  const [res,near]=await Promise.all([Promise.all(keys.flatMap(k=>[q(T[k],d),q(T[k],p),q(Object.assign({dimensions:['page'],rowLimit:200},T[k]),d)])),q({dimensions:['query','page'],rowLimit:1000},d)]);
+  const pages={};let firstErr=null;
+  keys.forEach((k,i)=>{
+    const [c,pr,pg]=res.slice(i*3,i*3+3),el=document.getElementById(ids[k]),cl=document.getElementById(ids[k]+'C'),de=document.getElementById(ids[k]+'D');
+    if(c.error){el.textContent='–';cl.textContent='Not available yet';de.textContent='';firstErr=firstErr||c.error;return;}
+    const t=(c.rows||[])[0]||{clicks:0,impressions:0},o=(pr.rows||[])[0]||{clicks:0,impressions:0};
+    el.textContent=N(t.impressions);cl.textContent=N(t.clicks)+' click'+(t.clicks===1?'':'s');delta(de,t.impressions,o.impressions);
+    (pg.rows||[]).forEach(r=>{const path=normPath(String(r.keys[0]).replace(/^https?:\/\/[^/]+/,''));if(skipPath(path))return;const a=pages[path]||(pages[path]={});const x=a[k]||(a[k]=[0,0]);x[0]+=r.impressions;x[1]+=r.clicks;});
+  });
+  const g=(a,k,j)=>a[k]?N(a[k][j]):'0',totI=a=>keys.reduce((s,k)=>s+(a[k]?a[k][0]:0),0);
+  mtable('gscTypes',['Page','AI answers: shown','AI answers: clicks','Images: shown','Images: clicks','Discover: shown','Discover: clicks'],
+    Object.entries(pages).sort((a,b)=>totI(b[1])-totI(a[1])).slice(0,20).map(([path,a])=>[esc(pageName(path))+'<span class="sub">'+esc(path)+'</span>',g(a,'ai',0),g(a,'ai',1),g(a,'img',0),g(a,'img',1),g(a,'disc',0),g(a,'disc',1)]),
+    firstErr?linkify(firstErr):'None of your pages has appeared in AI answers, Images or Discover for these dates yet.');
+  if(near.error){document.getElementById('gNear').textContent='–';document.getElementById('gscNear').innerHTML='<div class="error-msg">'+linkify(near.error)+'</div>';return;}
+  const nr=(near.rows||[]).filter(r=>r.position>=7.5&&r.position<20.5&&!isRemovedTitle(r.keys[0])&&!skipPath(String(r.keys[1]).replace(/^https?:\/\/[^/]+/,''))).sort((a,b)=>b.impressions-a.impressions||a.position-b.position);
+  document.getElementById('gNear').textContent=N(new Set(nr.map(r=>r.keys[0])).size);
+  mtable('gscNear',['Search','Position','Shown','Clicks'],nr.slice(0,20).map(r=>{const path=String(r.keys[1]).replace(/^https?:\/\/[^/]+/,'');return[esc(r.keys[0])+'<span class="sub">'+esc(pageName(path))+'</span>',pos(r.position),N(r.impressions),N(r.clicks)];}),
+    'No searches at positions 8 to 20 for these dates yet. They appear once Google has shown your pages for a wider range of searches.');
+}
+
 /* ---------- Essays ---------- */
 async function loadEssays(){
   guard('essayTable',essayTable);
@@ -697,30 +852,33 @@ async function essayTable(){
   const arts=(await articles()).filter(a=>a.id!=='preview_temp');
   if(!arts.length){mtable('essayTable',[],[],'No essays published yet');return;}
   const filt={filter:{fieldName:'pagePath',stringFilter:{matchType:'BEGINS_WITH',value:'/essays/'}}};
-  const [m,src,g]=await Promise.all([
+  const [m,src,g,sg]=await Promise.all([
     ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'screenPageViews'},{name:'activeUsers'},{name:'userEngagementDuration'},{name:'scrolledUsers'}],dimensionFilter:filt,limit:250}),
     ga({dateRanges:[dr()],dimensions:[{name:'pagePath'},{name:'sessionSource'}],metrics:[{name:'screenPageViews'}],dimensionFilter:filt,orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:500}),
-    gsc({startDate:dr().startDate,endDate:dr().endDate,dimensions:['page'],dimensionFilterGroups:[{filters:[{dimension:'page',operator:'contains',expression:'/essays/'}]}],rowLimit:500}).catch(e=>({error:e.message}))
+    gsc({startDate:dr().startDate,endDate:dr().endDate,dimensions:['page'],dimensionFilterGroups:[{filters:[{dimension:'page',operator:'contains',expression:'/essays/'}]}],rowLimit:500}).catch(e=>({error:e.message})),
+    ga({dateRanges:[dr()],dimensions:[{name:'pagePath'}],metrics:[{name:'eventCount'}],dimensionFilter:{andGroup:{expressions:[filt,{filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'subscribe'}}}]}},limit:250}).catch(()=>({}))
   ]);
-  const stats={};const add=p=>stats[p]||(stats[p]={views:0,users:0,eng:0,scroll:0,src:{},gc:0,gi:0,gp:0});
+  const stats={};const add=p=>stats[p]||(stats[p]={views:0,users:0,eng:0,scroll:0,src:{},gc:0,gi:0,gp:0,subs:0});
   (m.rows||[]).forEach(r=>{const s=add(normPath(r.dimensionValues[0].value)),v=r.metricValues.map(x=>parseFloat(x.value)||0);s.views+=v[0];s.users+=v[1];s.eng+=v[2];s.scroll+=v[3];});
   (src.rows||[]).forEach(r=>{const s=add(normPath(r.dimensionValues[0].value)),k=srcName(r.dimensionValues[1].value);s.src[k]=(s.src[k]||0)+(parseFloat(r.metricValues[0].value)||0);});
+  (sg.rows||[]).forEach(r=>{add(normPath(r.dimensionValues[0].value)).subs+=parseFloat(r.metricValues[0].value)||0;});
   (g.rows||[]).forEach(r=>{const s=add(normPath(String(r.keys[0]).replace(/^https?:\/\/[^/]+/,'')));s.gc+=r.clicks;s.gi+=r.impressions;s.gp=r.position;});
   const rows=arts.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(a=>{
     const path='/essays/'+slugOf(a)+'/',s=stats[path]||add(path);
     const top=Object.entries(s.src).sort((x,y)=>y[1]-x[1])[0];
     const pub=new Date(a.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     return['<a href="'+path+'" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:none">'+esc(a.title)+'</a><span class="sub">'+esc(pub)+(a.readTime?' · '+esc(a.readTime)+' min read':'')+'</span>',
-      N(s.views),N(s.users),s.users?D(s.eng/s.users):'–',s.users?Math.min(100,Math.round(s.scroll/s.users*100))+'%':'–',top?esc(top[0]):'–',
+      N(s.views),N(s.users),s.users?D(s.eng/s.users):'–',s.users?Math.min(100,Math.round(s.scroll/s.users*100))+'%':'–',N(s.subs),s.users?P(s.subs/s.users):'–',top?esc(top[0]):'–',
       g.error?'–':N(s.gc),g.error?'–':N(s.gi),g.error||!s.gi?'–':pos(s.gp)];
   });
-  mtable('essayTable',['Essay','Views','Readers','Reading time','Read to the end','Top source','Google clicks','Shown in Google','Google position'],rows);
+  mtable('essayTable',['Essay','Views','Readers','Reading time','Read to the end','Sign-ups','Sign-up rate','Top source','Google clicks','Shown in Google','Google position'],rows);
   if(g.error)document.getElementById('essayTable').insertAdjacentHTML('beforeend','<p class="note" style="color:var(--orange)">Google columns unavailable: '+linkify(g.error)+'</p>');
 }
 
 /* ---------- Google search ---------- */
 function loadSearch(){
   const d=dr(),p=drPrev();
+  guard(['gscNear','gscTypes'],()=>searchExtras(d,p));
   return searchInner(d,p).catch(e=>{
     document.getElementById('gscMsg').innerHTML='<div class="error-msg">'+linkify(e.message)+'</div>';
     ['gscQueries','gscPages'].forEach(id=>document.getElementById(id).innerHTML='<div class="error-msg" style="color:var(--muted)">Shown once Google search data is available (see the note above).</div>');

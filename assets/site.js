@@ -176,6 +176,20 @@
     });
   }
 
+  /* ---------- Count contact and share clicks in Google Analytics (only the type of click, nothing personal) ---------- */
+  function trackClicks() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href], #copyBtn'); if (!a || !w.gtag) return;
+      var h = a.href || '', ev = null;
+      if (a.id === 'copyBtn') ev = 'share_copy';
+      else if (/^mailto:/i.test(h)) ev = 'contact_email';
+      else if (/wa\.me|whatsapp\.com/i.test(h)) ev = 'contact_whatsapp';
+      else if (/linkedin\.com\/sharing/i.test(h)) ev = 'share_linkedin';
+      else if (/linkedin\.com\/in\//i.test(h)) ev = 'contact_linkedin';
+      if (ev) gtag('event', ev, { transport_type: 'beacon' });
+    }, true);
+  }
+
   /* ---------- Essay pages: reading progress line and the contents box that follows the reader ---------- */
   function essayReading() {
     var prose = document.querySelector('.prose'); if (!prose) return;
@@ -215,6 +229,7 @@
     document.querySelectorAll('form.subscribe').forEach(wireSubscribe);
     noWidows();
     revealContacts();
+    trackClicks();
     essayReading();
   }
 })(window);
