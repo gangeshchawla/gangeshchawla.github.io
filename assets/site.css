@@ -346,7 +346,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--sig
 .beliefs.autoplay .tab .bar{animation:beliefTimer 6.2s linear forwards}
 .beliefs.autoplay.hold .tab .bar,.beliefs.autoplay.away .tab .bar,.beliefs.autoplay.tabaway .tab .bar{animation-play-state:paused}
 @keyframes beliefTimer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#lesson.slide{animation:beliefIn .44s cubic-bezier(.2,.7,.2,1)}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){#lesson.slide{animation:beliefIn .44s cubic-bezier(.2,.7,.2,1)}}
 @keyframes beliefIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#lesson.slide{animation:none}}
 
