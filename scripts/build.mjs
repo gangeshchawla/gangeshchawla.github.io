@@ -50,7 +50,7 @@ function withToc(html) {
     return `<h2 id="${id}">${inner}</h2>`;
   });
   if (items.length < 3) return out;
-  const list = items.map(i => `<li><a href="#${i.id}">${esc(i.text)}</a></li>`).join('');
+  const list = items.map(i => `<li><a href="#${i.id}">${esc(i.text.replace(/^\d+\.\s*/, ''))}</a></li>`).join('');
   return `<nav class="toc" aria-label="In this essay"><p class="toc-h">In this essay</p><ul>${list}</ul></nav>\n` + out;
 }
 
@@ -102,7 +102,7 @@ for (const a of articles) {
       {
         '@type': 'BlogPosting', '@id': url + '#article', headline: a.title, description: desc,
         datePublished: a.date, dateModified: a.updatedAt || a.date, url, mainEntityOfPage: url,
-        image, keywords: GC.tagsOf(a).join(', '), inLanguage: 'en-IN',
+        image, keywords: GC.tagsOf(a).join(', '), inLanguage: 'en-IN', spatialCoverage: { '@type': 'Place', name: 'India' }, audience: { '@type': 'Audience', audienceType: 'Hospital and healthcare leaders in India' },
         wordCount: String(a.body || '').split(/\s+/).filter(Boolean).length,
         author: { '@type': 'Person', '@id': SITE + '/#person', name: 'Gangesh Chawla', url: SITE + '/about/' },
         publisher: { '@type': 'Person', '@id': SITE + '/#person', name: 'Gangesh Chawla' },

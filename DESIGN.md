@@ -50,7 +50,7 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), teal (c
 
 ## Charts
 
-- Every chart with more than one colour has a legend saying what each colour means.
+- Every chart and table has a legend above it, at least 21px in the 800px layout so it can be read on a phone. `make.py` stops with an error if one is missing.
 - Make new charts with `scripts/charts/make.py` and `scripts/charts/shoot.py` so they match the existing ones: a jamun title band with white title, 800x600 layout, rendered at 1600x1200 webp.
 - Footer line on every chart: a note on the left (for example "Indicative figures, rounded"), gangeshchawla.com on the right.
 

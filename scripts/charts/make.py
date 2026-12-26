@@ -14,12 +14,12 @@ h1{{font-size:32px;font-weight:600;letter-spacing:-.01em;line-height:1.15}}
 .sub{{font-size:18px;color:{BODY};margin-top:4px}}
 .main{{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 0}}
 .foot{{border-top:1px solid {LINE};display:flex;justify-content:space-between;font-size:14.5px;color:{MUTED};padding:14px 0 22px}}
-.legend{{display:flex;gap:22px;font-size:15px;color:{BODY};margin-top:12px;flex-wrap:wrap}}
-.legend span{{display:inline-flex;align-items:center;gap:8px}}.legend i{{width:14px;height:14px;border-radius:3px;display:inline-block}}
+.legend{{display:flex;gap:4px 26px;font-size:21px;line-height:1.3;font-weight:500;color:{INK};margin-top:14px;flex-wrap:wrap}}.legend em{{font-style:normal;font-weight:400;color:{BODY}}}
+.legend span{{display:inline-flex;align-items:center;gap:8px}}.legend i{{width:20px;height:20px;flex:none;border-radius:3px;display:inline-block}}
 .lab{{font-size:18px;font-weight:600}}.muted{{color:{MUTED}}}'''
 def page(name,title,sub,main,legend=None,note='Indicative figures, rounded'):
-    lg=''
-    if legend: lg='<div class="legend">'+''.join(f'<span><i style="background:{c}"></i>{t}</span>' for c,t in legend)+'</div>'
+    if not legend: raise ValueError(f'{name}: every chart and table needs a legend')
+    lg='<div class="legend">'+''.join(f'<span><i style="background:{c}"></i>{t}</span>' if c else f'<span><em>{t}</em></span>' for c,t in legend)+'</div>'
     html=f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><header class="hd"><h1>{title}</h1><div class="sub">{sub}</div></header><div class="bd">{lg}<div class="main">{main}</div><div class="foot"><span>{note}</span><span>gangeshchawla.com</span></div></div></body></html>'
     (D/f'{name}.html').write_text(html)
 
@@ -80,13 +80,12 @@ page('hospital-medical-equipment-cost-breakdown','Imaging and radiation lead the
  legend=[(DK,'Two largest: radiology and radiation oncology'),(LT,'Other departments'),(INK,'Total')])
 
 # Workflow
-steps=[('1','Order','Doctor orders in the HIS'),('2','Connect','Connector passes it on'),('3','Scan','Details appear on the scanner'),('4','Store','Images go to the PACS'),('5','Allocate','A person or a RIS assigns it'),('6','Report','Filed back in the HIS')]
-page('radiology-workflow-his-ris-pacs-steps','How a scan becomes a report','The radiology workflow in six steps','<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+''.join(f'<div style="background:{TINT};border-radius:6px;padding:14px 18px;border-top:3px solid {DK}"><div style="font-size:15px;color:{DK};font-weight:700">Step {n}</div><div style="font-size:24px;font-weight:600;margin-top:2px">{t}</div><div style="font-size:16px;color:{BODY};line-height:1.35">{d}</div></div>' for n,t,d in steps)+'</div>',note='Simplified view')
-
+MID='#8E6FA3'
+steps=[('1','Order','Doctor orders in the HIS',DK),('2','Connect','Connector passes it on',MID),('3','Scan','Details appear on the scanner',MID),('4','Store','Images go to the PACS',LT),('5','Allocate','A person or a RIS assigns it',PINK),('6','Report','Filed back in the HIS',DK)]
+page('radiology-workflow-his-ris-pacs-steps','How a scan becomes a report','The radiology workflow in six steps','<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+''.join(f'<div style="background:{TINT};border-radius:6px;padding:14px 18px;border-top:8px solid {c}"><div style="font-size:15px;color:{DK};font-weight:700">Step {n}</div><div style="font-size:24px;font-weight:600;margin-top:2px">{t}</div><div style="font-size:16px;color:{BODY};line-height:1.35">{d}</div></div>' for n,t,d,c in steps)+'</div>',note='Simplified view',legend=[(DK,'HIS'),(MID,'Connector and scanner'),(LT,'PACS'),(PINK,'Person or RIS')])
 # PACS vs vis
-def card(k,t,d,items): return f'<div style="background:{TINT};border-radius:6px;padding:20px 22px"><div class="lab" style="font-size:16px;color:{DK}">{k}</div><div style="font-size:30px;font-weight:600;line-height:1.2">{t}</div><div style="font-size:16px;color:{BODY};padding-bottom:10px;border-bottom:1px solid #D9D2DE">{d}</div>'+''.join(f'<div style="font-size:17px;padding:9px 0;border-bottom:1px solid #D9D2DE">{i}</div>' for i in items[:-1])+f'<div style="font-size:17px;padding:9px 0 0">{items[-1]}</div></div>'
-page('pacs-vs-advanced-visualisation-storage','PACS and visualisation server','What each system is used for','<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+card('PACS','Storage','Storing, viewing, comparing',['Every type of scan','Thicker slices, X-rays','Kept for years'])+card('Visualisation server','Analysis','3D views, measuring, planning',['CT, MRI, PET-CT, mammo','Thin, detailed slices','Kept for months'])+'</div>',note='Simplified view')
-
+def card(k,t,d,items,c=DK): return f'<div style="background:{TINT};border-radius:6px;padding:16px 22px;border-top:8px solid {c}"><div class="lab" style="font-size:16px;color:{DK}">{k}</div><div style="font-size:30px;font-weight:600;line-height:1.2">{t}</div><div style="font-size:16px;color:{BODY};padding-bottom:10px;border-bottom:1px solid #D9D2DE">{d}</div>'+''.join(f'<div style="font-size:17px;padding:9px 0;border-bottom:1px solid #D9D2DE">{i}</div>' for i in items[:-1])+f'<div style="font-size:17px;padding:9px 0 0">{items[-1]}</div></div>'
+page('pacs-vs-advanced-visualisation-storage','PACS and visualisation server','What each system is used for','<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+card('PACS','Storage','Storing, viewing, comparing',['Every type of scan','Thicker slices, X-rays','Kept for years'])+card('Visualisation server','Analysis','3D views, measuring, planning',['CT, MRI, PET-CT, mammo','Thin, detailed slices','Kept for months'],LT)+'</div>',note='Simplified view',legend=[(DK,'PACS'),(LT,'Visualisation server')])
 # checklist: the count of lines is shown so "eleven" adds up on the chart itself (5 cost types x 2 systems + 1 connector)
 tick=f'<span style="display:inline-flex;width:22px;height:22px;border-radius:4px;background:{DK};color:#fff;align-items:center;justify-content:center;font-size:15px;font-weight:700">✓</span>'
 G='display:grid;grid-template-columns:1fr 130px 130px 90px;align-items:center'
@@ -99,4 +98,4 @@ page('radiology-it-cost-checklist','Eleven lines on the IT budget','5 cost types
 
 # KPI table
 kp=[('Occupancy','Daily','75–85%'),('ARPOB','Weekly','₹65–75K metro<br>₹40–45K tier 2'),('Length of stay','Weekly','3–3.5 days'),('OPD per specialist','Daily','30–40 a day<br>4+ days a week')]
-page('hospital-kpi-benchmarks-india','Benchmarks for the four numbers','For a multispecialty hospital',f'<div style="display:grid;grid-template-columns:230px 130px 1fr;font-size:15px;color:{MUTED};padding-bottom:6px"><div>Number</div><div>Track it</div><div>Healthy range</div></div>'+''.join(f'<div style="display:grid;grid-template-columns:230px 130px 1fr;align-items:center;min-height:58px;border-top:1px solid {LINE};padding:6px 0"><div class="lab">{a}</div><div style="font-size:16px;color:{BODY}">{b}</div><div style="font-size:20px;font-weight:500;line-height:1.3">{c}</div></div>' for a,b,c in kp))
+page('hospital-kpi-benchmarks-india','Benchmarks for the four numbers','For a multispecialty hospital',f'<div style="display:grid;grid-template-columns:230px 130px 1fr;font-size:15px;color:{MUTED};padding-bottom:6px"><div>Number</div><div>Track it</div><div>Healthy range</div></div>'+''.join(f'<div style="display:grid;grid-template-columns:230px 130px 1fr;align-items:center;min-height:58px;border-top:1px solid {LINE};padding:6px 0"><div class="lab">{a}</div><div style="font-size:16px;color:{BODY}">{b}</div><div style="font-size:20px;font-weight:500;line-height:1.3">{c}</div></div>' for a,b,c in kp),legend=[(None,'Healthy range: a good level for a multispecialty hospital in India')])
