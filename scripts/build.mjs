@@ -132,7 +132,7 @@ for (const a of articles) {
     BODY: a.body ? versionAssets(withToc(GC.markdown(a.body, a.mediaBlocks))) : `<p>${esc(a.excerpt || '')}</p>`,
     URL_ENC: encodeURIComponent(url), TITLE_ENC: encodeURIComponent(a.title),
     MORE: more.length ? `  <section class="wrap" style="padding-bottom:72px" aria-labelledby="more-h">
-    <div class="section-head" style="margin-bottom:0"><div><h2 id="more-h">More essays</h2></div><a class="all-link ul" href="/perspectives/">All essays →</a></div>
+    <div class="section-head" style="margin-bottom:0"><div><h2 id="more-h">More essays</h2></div><a class="all-link ul" href="/perspectives/">All essays</a></div>
     <div class="grid-posts">${more.map(x => GC.card(x, { compact: true })).join('')}</div>
   </section>
 ` : ''

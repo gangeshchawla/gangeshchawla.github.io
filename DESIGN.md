@@ -47,6 +47,9 @@ Avoid: electric blue (McKinsey owns `#2251FF`), green (BCG), red (Bain), teal (c
 - No shadows, no hover lifts, no arrows inside buttons.
 - Labels in sentence case, never all caps.
 - Never colour or italicise one word or phrase of a headline.
+- No arrows after link text ("Read it", "All essays"); arrows only on the back link, the carousel buttons and the external-link mark.
+- No 01/02/03 numbering on things that are not a sequence (the beliefs tabs).
+- Only the newest card on the homepage carries a label ("Latest"); never stamp "Featured" on every card.
 
 ## Line breaks
 

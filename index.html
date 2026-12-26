@@ -162,7 +162,7 @@
       <p class="t">No posts here yet</p>
       <p>Subscribe below to get the next one</p>
     </div>
-    <a class="all-link ul" href="/perspectives/">All essays →</a>
+    <a class="all-link ul" href="/perspectives/">All essays</a>
   </section>
 
   <section class="wrap" aria-labelledby="news-h">
@@ -246,7 +246,7 @@
   function draw(){ if(!all) return;
     var items=curC==='all'?all:all.filter(function(a){return GC.tagsOf(a).indexOf(curC)>-1;});
     var feat=items.filter(function(a){return a.featured;}); var show=(feat.length?feat:items).slice(0,3);
-    box.innerHTML=show.map(function(a,i){return GC.card(a,{label:a.featured?'Featured':(i===0?'Latest':'')});}).join('');
+    box.innerHTML=show.map(function(a,i){return GC.card(a,{label:i===0?'Latest':''});}).join('');
     box.className=show.length>1?'stack':''; empty.hidden=show.length>0; }
   fs.forEach(function(f){f.addEventListener('click',function(){curC=f.dataset.c;
     fs.forEach(function(g){g.setAttribute('aria-pressed',g===f?'true':'false')}); draw();});});

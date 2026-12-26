@@ -122,7 +122,7 @@
         '<div class="chips">' + chips(a, opts.label ? '<span class="chip hl">' + esc(opts.label) + '</span>' : '') + '</div>' +
         '<h3>' + esc(a.title) + '</h3>' +
         (a.excerpt ? '<p>' + esc(a.excerpt) + '</p>' : '') +
-        '<div class="meta"><span><time datetime="' + isoDate(a.date) + '">' + fmtDate(a.date, true) + '</time> · ' + esc(a.readTime || 5) + ' min read</span><b>Read it →</b></div>' +
+        '<div class="meta"><span><time datetime="' + isoDate(a.date) + '">' + fmtDate(a.date, true) + '</time> · ' + esc(a.readTime || 5) + ' min read</span><b>Read it</b></div>' +
       '</div>' +
       (cover && !opts.compact ? '<div class="cover"><img src="' + esc(cover) + '" alt="" loading="lazy"></div>' : '') +
     '</a>';

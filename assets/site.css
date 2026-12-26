@@ -365,3 +365,8 @@ p,li,blockquote,dd,figcaption,td{text-wrap:pretty}
 /* very small phones (320px): let the sign-up fields shrink instead of pushing the page sideways */
 .subscribe input,.subscribe button{min-width:0;max-width:100%}
 @media(max-width:360px){.subscribe{grid-template-columns:1fr!important;flex-wrap:wrap}.subscribe input,.subscribe button{width:100%}}
+
+/* Fewer template cues: no 01-04 numbers on the beliefs tabs, square-ish sign-up fields like the buttons */
+.beliefs .tab .n{display:none}
+.subscribe input{border-radius:4px}
+.beliefs .tab{min-height:0;justify-content:center;padding:18px 20px}
